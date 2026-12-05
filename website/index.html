@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<!--
+  ┌──────────────────────────────────────────────────────────────┐
+  │  上线前需要替换的地方（共 3 处，改完全站生效）                │
+  │  1) 搜索 class="js-repo"      → 填 GitHub / Gitee 仓库地址   │
+  │  2) 搜索 id="isoSha"          → 填本次 ISO 的 SHA256         │
+  │  3) 搜索 id="isoSize"         → 填 ISO 实际大小              │
+  └──────────────────────────────────────────────────────────────┘
+-->
+
+<title>屿汀操作系统 · 装好就能用的桌面系统</title>
+<meta name="description" content="屿汀操作系统 OS 1.0.0——基于 Debian 的桌面发行版。Cinnamon 桌面、Win10 式布局、双击安装 .deb、全中文界面、国内镜像开箱可用。纯开源，零版权风险。">
+<meta name="theme-color" content="#05070d">
+<meta name="color-scheme" content="dark">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="屿汀操作系统 · 装好就能用的桌面系统">
+<meta property="og:description" content="基于 Debian 的桌面发行版：Win10 式布局、双击装软件、全中文、纯开源。">
+<meta property="og:image" content="assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+<div class="scroll-line" id="scrollLine" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ======================= 顶栏 ======================= -->
+<header class="topbar" id="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="#top" aria-label="屿汀操作系统 首页">
+      <span class="brand__mark">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="mkBg" x1=".1" y1="0" x2=".9" y2="1">
+              <stop offset="0" stop-color="#3574f5"/><stop offset=".55" stop-color="#153a92"/><stop offset="1" stop-color="#070f22"/>
+            </linearGradient>
+            <linearGradient id="mkFg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfeaff"/>
+            </linearGradient>
+          </defs>
+          <rect width="100" height="100" rx="23" fill="url(#mkBg)"/>
+          <path d="M64.41 73.07A27.2 27.2 0 1 1 73.07 64.41L65.77 59.86A18.6 18.6 0 1 0 59.86 65.77Z" fill="url(#mkFg)"/>
+        </svg>
+      </span>
+      <span class="brand__text">
+        <b>屿汀</b><i>OS</i>
+      </span>
+    </a>
+
+    <nav class="menu" id="menu" aria-label="主导航">
+      <span class="menu__pill" id="pill" aria-hidden="true"><span class="menu__pill-in" id="pillIn"></span></span>
+      <a class="menu__link" href="#features">特性</a>
+      <a class="menu__link" href="#desktop">桌面</a>
+      <a class="menu__link" href="#start">上手</a>
+      <a class="menu__link" href="#license">许可</a>
+      <a class="menu__link" href="#download">下载</a>
+    </nav>
+
+    <a class="btn btn--ghost btn--sm" href="#download">
+      <svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="M12 4v11m0 0 4.2-4.2M12 15l-4.2-4.2M5 19h14"/></svg>
+      <span>获取</span>
+    </a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ======================= 首屏 ======================= -->
+<section class="hero">
+  <div class="hero__aura" aria-hidden="true">
+    <span class="aura aura--1"></span>
+    <span class="aura aura--2"></span>
+    <span class="aura aura--3"></span>
+  </div>
+  <div class="hero__grid" aria-hidden="true"></div>
+
+  <div class="wrap hero__inner">
+    <div class="hero__copy">
+      <p class="tag" data-reveal>
+        <span class="tag__dot"></span>1.0.0 · x86_64 · 约 2.1 GB
+      </p>
+
+      <h1 data-reveal style="--d:.06s">
+        装好，就能用的<br><span class="grad">屿汀 OS 桌面</span>
+      </h1>
+
+      <p class="lede" data-reveal style="--d:.12s">
+        基于 Debian 的桌面系统。中文环境、常用软件、双击安装、国内镜像都已备好——
+        你只需要选一个语言，然后开始干活。
+      </p>
+
+      <div class="hero__cta" data-reveal style="--d:.18s">
+        <a class="btn btn--primary" href="#download">
+          下载 ISO
+          <svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="M12 4v11m0 0 4.2-4.2M12 15l-4.2-4.2M5 19h14"/></svg>
+        </a>
+        <a class="btn btn--ghost" href="#features">
+          看看有什么
+          <svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </a>
+      </div>
+
+      <ul class="chips" data-reveal style="--d:.24s">
+        <li>开源免费</li><li>无广告</li><li>无遥测</li><li>中文优先</li>
+      </ul>
+    </div>
+
+    <!-- 桌面仿真 -->
+    <div class="hero__art" data-reveal style="--d:.14s">
+      <div class="mock" id="mock">
+        <div class="mock__screen">
+          <div class="mock__wall"></div>
+
+          <div class="mock__desk">
+            <div class="dicon"><span class="dicon__sq dicon__sq--pc"></span><em>此电脑</em></div>
+            <div class="dicon"><span class="dicon__sq dicon__sq--inst"></span><em>安装屿汀</em></div>
+          </div>
+
+          <div class="mock__menu">
+            <div class="mm__top">
+              <span class="mm__avatar"></span>
+              <span class="mm__who">用户</span>
+              <span class="mm__grow"></span>
+              <span class="mm__power"></span>
+            </div>
+            <div class="mm__search">搜索应用、文件和设置</div>
+            <div class="mm__grid">
+              <span class="mm__app" style="--c1:#5b9bff;--c2:#2b5fd9"></span>
+              <span class="mm__app" style="--c1:#7dd6c8;--c2:#2f9c8c"></span>
+              <span class="mm__app" style="--c1:#ffc46b;--c2:#e08a26"></span>
+              <span class="mm__app" style="--c1:#c79bff;--c2:#7b4fd6"></span>
+              <span class="mm__app" style="--c1:#ff9c9c;--c2:#d64f4f"></span>
+              <span class="mm__app" style="--c1:#9fd0ff;--c2:#3f7fbf"></span>
+              <span class="mm__app" style="--c1:#b8e986;--c2:#6ba33c"></span>
+              <span class="mm__app" style="--c1:#d9dde8;--c2:#8b93a8"></span>
+            </div>
+          </div>
+
+          <div class="mock__bar">
+            <span class="mb__start">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M64.41 73.07A27.2 27.2 0 1 1 73.07 64.41L65.77 59.86A18.6 18.6 0 1 0 59.86 65.77Z"/></svg>
+            </span>
+            <span class="mb__sep"></span>
+            <span class="mb__apps">
+              <i style="--c1:#5b9bff;--c2:#2b5fd9"></i>
+              <i style="--c1:#ffc46b;--c2:#e08a26"></i>
+              <i style="--c1:#7dd6c8;--c2:#2f9c8c"></i>
+              <i style="--c1:#d9dde8;--c2:#8b93a8"></i>
+            </span>
+            <span class="mb__grow"></span>
+            <span class="mb__tray">中 · 18:22</span>
+          </div>
+        </div>
+        <div class="mock__glow" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 数字条 ======================= -->
+<section class="stats" aria-label="项目概况">
+  <div class="wrap stats__row">
+    <div class="stat" data-reveal>
+      <b class="num" data-count="2027">0</b><span>预装软件包</span>
+    </div>
+    <div class="stat" data-reveal style="--d:.08s">
+      <b class="num" data-count="8">0</b><span>原创壁纸</span>
+    </div>
+    <div class="stat" data-reveal style="--d:.16s">
+      <b class="num" data-count="11">0</b><span>指针主题</span>
+    </div>
+    <div class="stat" data-reveal style="--d:.24s">
+      <b class="num" data-count="100" data-suffix="%">0</b><span>开源可审计</span>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 特性 ======================= -->
+<section class="section" id="features">
+  <div class="wrap">
+    <header class="shead">
+      <p class="eyebrow" data-reveal>为什么用屿汀</p>
+      <h2 data-reveal style="--d:.06s">该有的都有，<br class="br-m">没用的一个没有</h2>
+      <p class="shead__sub" data-reveal style="--d:.12s">
+        不做花哨的功能堆砌。只把「装完之后要做什么」这件事提前做完。
+      </p>
+    </header>
+
+    <div class="cards">
+      <article class="card" data-reveal>
+        <span class="card__ico">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="13" rx="2.2"/>
+            <path d="M8 20.5h8M12 17v3.5"/>
+          </svg>
+        </span>
+        <h3>像 Windows 一样顺手</h3>
+        <p>开始菜单在左下、任务栏在底部、窗口按钮在右上。右键菜单、拖拽、快捷键，位置都没变。</p>
+        <span class="card__note">第一次开机不用查教程</span>
+      </article>
+
+      <article class="card" data-reveal style="--d:.06s">
+        <span class="card__ico">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3.5v9m0 0 3.4-3.4M12 12.5 8.6 9.1"/>
+            <path d="M4.5 15.5v2.8A2.2 2.2 0 0 0 6.7 20.5h10.6a2.2 2.2 0 0 0 2.2-2.2v-2.8"/>
+          </svg>
+        </span>
+        <h3>双击就能装</h3>
+        <p><code>.deb</code> 双击直接弹图形安装器；<code>.sh</code> 双击让你选「编辑内容 / 终端运行 / 管理员终端运行」。</p>
+        <span class="card__note">不用记 dpkg 命令</span>
+      </article>
+
+      <article class="card" data-reveal style="--d:.12s">
+        <span class="card__ico">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.6"/>
+            <path d="M3.6 12h16.8M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6S14.4 18.2 12 20.6c-2.4-2.4-3.6-5.3-3.6-8.6S9.6 5.8 12 3.4z"/>
+          </svg>
+        </span>
+        <h3>国内镜像开箱可用</h3>
+        <p>软件源默认指向国内站点，装包不用等。也可以在设置里随时切回官方源。</p>
+        <span class="card__note">装软件不等一夜</span>
+      </article>
+
+      <article class="card" data-reveal>
+        <span class="card__ico">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4.5 6.5h15M4.5 12h10M4.5 17.5h6"/>
+            <circle cx="17.5" cy="15.5" r="3.4"/>
+          </svg>
+        </span>
+        <h3>全中文，没有半截英文</h3>
+        <p>从启动菜单、分区界面到报错提示，都是中文。安装过程不需要填 IP，网络自动获取。</p>
+        <span class="card__note">GRUB / Calamares 已汉化</span>
+      </article>
+
+      <article class="card" data-reveal style="--d:.06s">
+        <span class="card__ico">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3.2 5 6.2v5.4c0 4.3 2.9 7.6 7 9.2 4.1-1.6 7-4.9 7-9.2V6.2l-7-3z"/>
+            <path d="M9.2 12.2l2 2 3.6-3.9"/>
+          </svg>
+        </span>
+        <h3>零版权风险</h3>
+        <p>只用自由软件与开源字体。镜像里带完整版权文件，每一份许可证都能逐项查证。</p>
+        <span class="card__note">可自由再分发</span>
+      </article>
+
+      <article class="card" data-reveal style="--d:.12s">
+        <span class="card__ico">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M13.2 2.8 5 13.6h5.6L9.8 21.2l8.2-10.8h-5.6l.8-7.6z"/>
+          </svg>
+        </span>
+        <h3>轻量，老机器也跑得动</h3>
+        <p>根文件系统用 xz 压缩，2 GB 内存起步。没有预装一堆用不上的服务在后台空转。</p>
+        <span class="card__note">集显 + 机械盘也能用</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 桌面 / 壁纸 ======================= -->
+<section class="section section--alt" id="desktop">
+  <div class="wrap">
+    <header class="shead">
+      <p class="eyebrow" data-reveal>桌面长这样</p>
+      <h2 data-reveal style="--d:.06s">八张壁纸，<br class="br-m">全部是画出来的</h2>
+      <p class="shead__sub" data-reveal style="--d:.12s">
+        没有一张来自图库。渐变、几何、正弦曲线，用代码一层层生成——所以授权是 CC0，随你怎么用。
+      </p>
+    </header>
+
+    <div class="gallery">
+      <button class="shot" data-reveal data-src="assets/img/wallpapers/01-morning-mist.jpg" data-name="晨雾">
+        <img src="assets/img/wallpapers/01-morning-mist.jpg" alt="晨雾壁纸" loading="lazy" width="1280" height="720">
+        <span class="shot__cap">晨雾</span>
+      </button>
+      <button class="shot" data-reveal style="--d:.04s" data-src="assets/img/wallpapers/02-mint-breeze.jpg" data-name="薄荷">
+        <img src="assets/img/wallpapers/02-mint-breeze.jpg" alt="薄荷壁纸" loading="lazy" width="1280" height="720">
+        <span class="shot__cap">薄荷</span>
+      </button>
+      <button class="shot" data-reveal style="--d:.08s" data-src="assets/img/wallpapers/03-sunset-glow.jpg" data-name="落霞">
+        <img src="assets/img/wallpapers/03-sunset-glow.jpg" alt="落霞壁纸" loading="lazy" width="1280" height="720">
+        <span class="shot__cap">落霞</span>
+      </button>
+      <button class="shot" data-reveal data-src="assets/img/wallpapers/04-pure-lines.jpg" data-name="折线">
+        <img src="assets/img/wallpapers/04-pure-lines.jpg" alt="折线壁纸" loading="lazy" width="1280" height="720">
+        <span class="shot__cap">折线</span>
+      </button>
+      <button class="shot" data-reveal style="--d:.04s" data-src="assets/img/wallpapers/05-deep-sea.jpg" data-name="深海">
+        <img src="assets/img/wallpapers/05-deep-sea.jpg" alt="深海壁纸" loading="lazy" width="1280" height="720">
+        <span class="shot__cap">深海</span>
+      </button>
+      <button class="shot" data-reveal style="--d:.08s" data-src="assets/img/wallpapers/06-violet-haze.jpg" data-name="紫霭">
+        <img src="assets/img/wallpapers/06-violet-haze.jpg" alt="紫霭壁纸" loading="lazy" width="1280" height="720">
+        <span class="shot__cap">紫霭</span>
+      </button>
+      <button class="shot" data-reveal data-src="assets/img/wallpapers/07-distant-hills.jpg" data-name="远山">
+        <img src="assets/img/wallpapers/07-distant-hills.jpg" alt="远山壁纸" loading="lazy" width="1280" height="720">
+        <span class="shot__cap">远山</span>
+      </button>
+      <button class="shot" data-reveal style="--d:.04s" data-src="assets/img/wallpapers/08-geo-grid.jpg" data-name="网格">
+        <img src="assets/img/wallpapers/08-geo-grid.jpg" alt="网格壁纸" loading="lazy" width="1280" height="720">
+        <span class="shot__cap">网格</span>
+      </button>
+    </div>
+
+    <div class="theme-row">
+      <div class="theme-card" data-reveal>
+        <span class="theme-card__sw sw--orchis"></span>
+        <div>
+          <b>Orchis 主题</b>
+          <p>默认启用的现代 GTK 主题，深浅两套齐备，圆角与阴影贴合桌面。</p>
+        </div>
+      </div>
+      <div class="theme-card" data-reveal style="--d:.06s">
+        <span class="theme-card__sw sw--bibata"></span>
+        <div>
+          <b>Bibata 指针</b>
+          <p>六种配色变体，默认黑色冰蓝款；另有 Breeze、DMZ 可切换。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 三步上手 ======================= -->
+<section class="section" id="start">
+  <div class="wrap">
+    <header class="shead">
+      <p class="eyebrow" data-reveal>三步开始</p>
+      <h2 data-reveal style="--d:.06s">从下载到开机，<br class="br-m">大约二十分钟</h2>
+    </header>
+
+    <ol class="steps">
+      <li class="step" data-reveal>
+        <span class="step__n">01</span>
+        <div class="step__body">
+          <h3>下载镜像</h3>
+          <p>单个 <code>.iso</code> 文件，约 2.1 GB，支持 BIOS 与 UEFI 双引导。</p>
+        </div>
+        <span class="step__tag">x86_64</span>
+      </li>
+      <li class="step" data-reveal style="--d:.08s">
+        <span class="step__n">02</span>
+        <div class="step__body">
+          <h3>写入 U 盘</h3>
+          <p>用 Rufus 或 balenaEtcher 写入 8 GB 以上的 U 盘，会清空盘内数据。</p>
+        </div>
+        <span class="step__tag">8 GB+</span>
+      </li>
+      <li class="step" data-reveal style="--d:.16s">
+        <span class="step__n">03</span>
+        <div class="step__body">
+          <h3>从 U 盘启动</h3>
+          <p>开机从 U 盘启动，菜单里选「安装屿汀 OS（图形安装器）」。安装器会先显示使用协议、安全免责与隐私声明，阅读并勾选同意后才能继续。想先看看再装，就选「Live 体验」。</p>
+        </div>
+        <span class="step__tag">全中文</span>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================= 许可 ======================= -->
+<section class="section section--alt" id="license">
+  <div class="wrap">
+    <header class="shead">
+      <p class="eyebrow" data-reveal>开源与合规</p>
+      <h2 data-reveal style="--d:.06s">每个组件，<br class="br-m">都写清了许可证</h2>
+      <p class="shead__sub" data-reveal style="--d:.12s">
+        镜像内附带完整版权文件与第三方组件清单。自研代码以 MIT 许可发布，
+        品牌素材为本项目原创。不含任何微软字体、图标或壁纸。
+      </p>
+    </header>
+
+    <div class="lic" data-reveal>
+      <div class="lic__head">
+        <span>组件</span><span>许可证</span><span>说明</span>
+      </div>
+      <div class="lic__row"><span>Linux 内核</span><span class="pill">GPL-2.0-only</span><span>Debian 官方未修改二进制</span></div>
+      <div class="lic__row"><span>glibc / systemd / bash</span><span class="pill">LGPL-2.1+ / GPL</span><span>随包附带版权声明</span></div>
+      <div class="lic__row"><span>桌面环境 Cinnamon</span><span class="pill">GPL-2+ / LGPL-2+</span><span>Linux Mint 上游</span></div>
+      <div class="lic__row"><span>图形安装器 Calamares</span><span class="pill">GPL-3.0+</span><span>品牌配置为本项目原创</span></div>
+      <div class="lic__row"><span>主题 Orchis / 指针 Bibata</span><span class="pill">GPL-3.0+ / GPL-3.0</span><span>Debian main 自由软件</span></div>
+      <div class="lic__row"><span>中文字体 Noto Sans SC</span><span class="pill">SIL OFL 1.1</span><span>允许嵌入与再分发</span></div>
+      <div class="lic__row"><span>壁纸 / Logo / 品牌图</span><span class="pill pill--own">CC0-1.0 · MIT</span><span>本项目程序化原创</span></div>
+    </div>
+
+    <p class="lic__foot" data-reveal style="--d:.08s">
+      分发镜像时提供源码获取途径。完整的逐包版权信息见 <code>/usr/share/doc/yuting-licenses/</code>。
+    </p>
+  </div>
+</section>
+
+<!-- ======================= 下载 ======================= -->
+<section class="section" id="download">
+  <div class="wrap">
+    <div class="dl" data-reveal>
+      <div class="dl__glow" aria-hidden="true"></div>
+      <div class="dl__main">
+        <p class="eyebrow">当前版本</p>
+        <h2>屿汀 OS 1.0.0<span class="dl__ed">桌面版</span></h2>
+        <ul class="dl__spec">
+          <li><b>架构</b><span>x86_64</span></li>
+          <li><b>大小</b><span id="isoSize">约 2.1 GB</span></li>
+          <li><b>格式</b><span>ISO · BIOS + UEFI</span></li>
+          <li><b>桌面</b><span>Cinnamon</span></li>
+        </ul>
+        <div class="dl__btns">
+          <a class="btn btn--primary js-repo" data-where="GitHub" href="#">
+            <svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="M12 2.6a9.4 9.4 0 0 0-3 18.3c.5.1.7-.2.7-.5v-1.7c-2.6.6-3.2-1.2-3.2-1.2-.4-1.1-1-1.4-1-1.4-.9-.6 0-.6 0-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.4-1.1.6-1.4-2.1-.2-4.2-1-4.2-4.6 0-1 .4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.6 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.6 0 3.6-2.1 4.4-4.2 4.6.4.4.7 1 .7 2.1v2.9c0 .3.2.6.7.5A9.4 9.4 0 0 0 12 2.6z"/></svg>
+            前往 GitHub
+          </a>
+          <a class="btn btn--ghost js-repo" data-where="Gitee" href="#">
+            <svg viewBox="0 0 24 24" class="i" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M15.4 9.4H10.6l-.6 4.2h3.2"/></svg>
+            前往 Gitee
+          </a>
+        </div>
+        <p class="dl__hash">
+          SHA256 <code id="isoSha">随版本发布同步提供</code>
+        </p>
+      </div>
+
+      <div class="dl__mark" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id="dlBg" x1=".05" y1="0" x2=".95" y2="1">
+              <stop offset="0" stop-color="#3574f5"/><stop offset=".5" stop-color="#153a92"/><stop offset="1" stop-color="#050b1c"/>
+            </linearGradient>
+            <linearGradient id="dlFg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfeaff"/>
+            </linearGradient>
+          </defs>
+          <rect width="100" height="100" rx="23" fill="url(#dlBg)"/>
+          <path d="M64.41 73.07A27.2 27.2 0 1 1 73.07 64.41L65.77 59.86A18.6 18.6 0 1 0 59.86 65.77Z" fill="url(#dlFg)"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ======================= 页脚 ======================= -->
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <span class="brand__mark brand__mark--sm">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M64.41 73.07A27.2 27.2 0 1 1 73.07 64.41L65.77 59.86A18.6 18.6 0 1 0 59.86 65.77Z" fill="#dfe8fb"/></svg>
+      </span>
+      <div>
+        <b>屿汀操作系统</b>
+        <p>个人维护的开源桌面发行版</p>
+      </div>
+    </div>
+    <nav class="foot__links" aria-label="页脚导航">
+      <a href="#features">特性</a>
+      <a href="#desktop">桌面</a>
+      <a href="#start">上手</a>
+      <a href="#license">许可</a>
+      <a href="#download">下载</a>
+    </nav>
+    <p class="foot__legal">
+      本项目名为屿汀操作系统（Yuting OS），基于 Linux® 内核与 Debian 12（bookworm）构建，
+      不是 Debian 项目的一部分，非 Debian 制作、非 Debian 背书；Cinnamon 与 GNOME 仅作事实性、非背书使用。
+      "屿汀 / Yuting" 未注册为商标，本项目不主张商标专用权，也不表示获得任何机构授权或背书。
+      <span class="foot__legal-en">Yuting OS is not affiliated with Debian. <b>Debian</b> is a registered trademark owned by Software in the Public Interest, Inc. Linux® is the registered trademark of Linus Torvalds in the U.S. and other countries.</span>
+    </p>
+    <p class="foot__copy">© 2026 屿汀 OS · 开源免费</p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="壁纸预览">
+  <button class="lightbox__close" id="lbClose" aria-label="关闭">✕</button>
+  <figure>
+    <img id="lbImg" alt="">
+    <figcaption id="lbCap"></figcaption>
+  </figure>
+</div>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>

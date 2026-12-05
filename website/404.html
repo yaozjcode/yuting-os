@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>页面不存在 · 屿汀 OS</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+  :root{ color-scheme: dark; }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; min-height:100vh;
+    display:grid; place-items:center;
+    background:#05070d; color:#e9eefb;
+    font-family:"Noto Sans SC","Source Han Sans SC","WenQuanYi Micro Hei",
+                -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    text-align:center; padding:28px;
+    background-image:
+      radial-gradient(760px circle at 50% -10%,rgba(70,125,255,.28),transparent 62%),
+      radial-gradient(600px circle at 88% 92%,rgba(52,216,232,.14),transparent 62%);
+  }
+  .code{
+    font-size:clamp(78px,16vw,150px);
+    font-weight:800; line-height:1;
+    letter-spacing:-.05em;
+    background:linear-gradient(180deg,#fff 10%,#5b86c8 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  h1{ font-size:20px; font-weight:700; margin:14px 0 8px; }
+  p{ margin:0 0 30px; color:#98a5bd; font-size:14.5px; line-height:1.8; }
+  a{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:12px 22px; border-radius:999px;
+    background:linear-gradient(180deg,#5f9dff,#2c68ee);
+    color:#fff; text-decoration:none; font-size:14.5px; font-weight:600;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 12px 28px -14px rgba(64,124,255,.95);
+    transition:transform .35s cubic-bezier(.16,1,.3,1);
+  }
+  a:hover{ transform:translateY(-2px); }
+</style>
+</head>
+<body>
+  <main>
+    <div class="code">404</div>
+    <h1>这个页面不在了</h1>
+    <p>可能是链接写错了，或者页面已经移动。</p>
+    <a href="/">回到首页</a>
+  </main>
+</body>
+</html>

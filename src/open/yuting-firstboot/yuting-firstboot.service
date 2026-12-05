@@ -1,0 +1,12 @@
+[Unit]
+Description=Yuting OS First Boot Setup
+After=network.target
+ConditionPathExists=!/var/lib/yuting/firstboot.done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/lib/yuting/firstboot.py
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
