@@ -1,0 +1,162 @@
+#!/bin/sh
+# 屿汀 OS — 图形安装器品牌化（在 chroot 构建阶段执行）
+# 把 Calamares 从 Debian 品牌彻底换成屿汀品牌 + 全中文文案。
+# 所有品牌素材为原创绘制，不含任何 Debian/微软商标。
+
+# 不设 set -e：品牌化是非致命增强，任何非关键命令失败都不应中断整个 ISO 构建。
+# 关键错误仍会打印到构建日志供事后核查。
+
+BRAND_DIR=/etc/calamares/branding/yuting
+
+# 目录由 build-iso.sh 的 includes.chroot 注入（PNG 素材已在最终位置）；
+# 这里只确保文本配置所需目录存在，不复制任何素材，避免 hook 与 includes 时序差导致失败。
+mkdir -p "$BRAND_DIR" /etc/calamares/modules /usr/share/pixmaps \
+         /etc/skel/Desktop /usr/share/backgrounds/yuting
+
+# --- 品牌描述文件：把 productName 等全部改成屿汀 ---
+cat > "$BRAND_DIR/branding.desc" <<'EOF'
+---
+componentName:   yuting
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 800px,520px
+windowPlacement: center
+
+strings:
+    productName:         屿汀操作系统
+    shortProductName:    屿汀
+    version:             1.0.0
+    shortVersion:        1.0
+    versionedName:       屿汀操作系统 1.0.0
+    shortVersionedName:  屿汀 1.0
+    bootloaderEntryName: 屿汀 OS
+    productUrl:          https://example.org/yuting
+    supportUrl:          https://example.org/yuting/support
+    knownIssuesUrl:      https://example.org/yuting/issues
+    releaseNotesUrl:     https://example.org/yuting/releases
+    donateUrl:           https://example.org/yuting
+
+images:
+    productLogo:         "yuting-logo.png"
+    productIcon:         "yuting-logo.png"
+    productWelcome:      "welcome.png"
+
+slideshow:               "show.qml"
+
+style:
+   sidebarBackground:    "#0E2A5A"
+   sidebarText:          "#FFFFFF"
+   sidebarTextSelect:    "#6FA8FF"
+
+slideshowAPI: 2
+EOF
+
+# --- 幻灯片 QML：沿用 Calamares 官方 Slide/goToNextSlide 结构（保证兼容），
+#     只把图片和文案换成屿汀原创内容，不引用任何 Debian 资源 ---
+cat > "$BRAND_DIR/show.qml" <<'EOF'
+import QtQuick 2.0;
+import calamares.slideshow 1.0;
+
+Presentation
+{
+    id: presentation
+
+    Timer {
+        interval: 20000
+        repeat: true
+        onTriggered: presentation.goToNextSlide()
+    }
+
+    Slide {
+        Image {
+            id: background1
+            source: "slide1.png"
+            width: 700; height: 455
+            fillMode: Image.PreserveAspectFit
+            anchors.centerIn: parent
+        }
+        Text {
+            anchors.horizontalCenter: background1.horizontalCenter
+            anchors.top: background1.bottom
+            text: qsTr("欢迎使用屿汀操作系统。<br/>"+
+                  "安装即将完成，稍后即可进入全中文桌面。<br/>"+
+                  "安装后请立即执行 sudo apt update && sudo apt full-upgrade 更新系统"+
+                  "（本镜像为静态快照，安全补丁停留在构建当天）。")
+            wrapMode: Text.WordWrap
+            width: 600
+            horizontalAlignment: Text.Center
+        }
+    }
+}
+EOF
+
+# --- 让 Calamares 使用屿汀品牌 ---
+if [ -f /etc/calamares/settings.conf ]; then
+  sed -i 's/^branding:.*/branding: yuting/' /etc/calamares/settings.conf
+fi
+
+# --- 欢迎页：保留功能检查，去掉外链（避免指向 Debian 官网）---
+cat > /etc/calamares/modules/welcome.conf <<'EOF'
+---
+showSupportUrl:         false
+showKnownIssuesUrl:     false
+showReleaseNotesUrl:    false
+
+requirements:
+    requiredStorage:    10
+    requiredRam:        1.0
+    check:
+        - storage
+        - ram
+        - power
+        - root
+    required:
+        - storage
+        - ram
+        - root
+EOF
+
+# --- 桌面启动器：中文名 + 屿汀图标 ---
+cat > /usr/share/applications/install-yuting.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=安装屿汀 OS
+GenericName=屿汀安装器
+Exec=install-yuting
+Comment=图形化安装屿汀 OS 到硬盘
+Keywords=calamares;system;install;yuting;installer;安装
+Icon=install-yuting
+Terminal=false
+Categories=Qt;System;
+StartupWMClass=calamares
+StartupNotify=True
+EOF
+
+# 移除 Debian 官方的英文安装器入口（避免桌面上出现 "Install Debian"）
+rm -f /usr/share/applications/install-debian.desktop
+
+# --- 安装器启动脚本：基于 Debian 模板改造，去掉 Debian 字样 ---
+cat > /usr/local/bin/install-yuting <<'EOF'
+#!/bin/sh
+# 屿汀 OS 图形安装器启动器
+sudo mv /etc/fstab /etc/fstab.orig.yuting 2>/dev/null || true
+export QT_AUTO_SCREEN_SCALE_FACTOR=1
+xhost +si:localuser:root 2>/dev/null || true
+pkexec calamares
+xhost -si:localuser:root 2>/dev/null || true
+sudo mv /etc/fstab.orig.yuting /etc/fstab 2>/dev/null || true
+EOF
+chmod 755 /usr/local/bin/install-yuting
+
+# --- 桌面图标放到 skel（新用户首次登录可见）---
+# 注：图标 PNG（install-yuting.png）与壁纸（yuting-wallpaper.png）由
+# build-iso.sh 经 includes.chroot 放到最终路径，不在此 hook 复制。
+cp /usr/share/applications/install-yuting.desktop "/etc/skel/Desktop/安装屿汀 OS.desktop"
+chmod 755 "/etc/skel/Desktop/安装屿汀 OS.desktop"
+
+# --- 商标合规：移除 Debian 官方品牌目录（只保留自研 yuting 品牌）---
+rm -rf /etc/calamares/branding/debian
+
+echo "yuting calamares branding done"

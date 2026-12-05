@@ -1,0 +1,40 @@
+# 屿汀 OS 基础包清单
+# 铁律：只列 Debian main 中存在的包；禁止 contrib / non-free / non-free-firmware。
+# 新增包前先读 docs/license-policy.md 第 4 节。
+
+# 内核与启动
+linux-image-amd64
+initramfs-tools
+live-boot
+isolinux
+syslinux-common
+dosfstools
+e2fsprogs
+
+# 基础系统
+systemd-sysv
+dbus
+bash
+coreutils
+findutils
+grep
+sed
+gawk
+util-linux
+procps
+kbd
+less
+nano
+locales
+tzdata
+
+# 网络与常用工具
+iproute2
+iputils-ping
+curl
+ca-certificates
+openssh-server
+sudo
+
+# 字体（Debian main，带字体例外，禁止商业字体）
+fonts-dejavu-core

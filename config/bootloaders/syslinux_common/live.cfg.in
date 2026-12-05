@@ -1,0 +1,12 @@
+label live-@FLAVOUR@
+	menu label ^体验屿汀 OS（Live）
+	menu default
+	linux @LINUX@
+	initrd @INITRD@
+	append @APPEND_LIVE@
+
+label live-@FLAVOUR@-failsafe
+	menu label 屿汀 OS（安全模式）
+	linux @LINUX@
+	initrd @INITRD@
+	append @APPEND_LIVE_FAILSAFE@

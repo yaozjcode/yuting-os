@@ -1,0 +1,136 @@
+#!/bin/sh
+# 国内软件源配置 + 可切换工具
+# 默认清华源（实测最快），提供图形/命令行两种方式切换多个国内源。
+# 全部只启用 main，保持 DFSG 合规，不引入 contrib/non-free。
+set -e
+
+# ------------------------------------------------------------------
+# 1. 默认 sources.list（清华源，只开 main）
+# ------------------------------------------------------------------
+cat > /etc/apt/sources.list <<'EOF'
+# 屿汀 OS 软件源 —— 默认清华 TUNA（国内高速）
+# 可用 yuting-mirror 命令或桌面“切换软件源”图标更换
+deb http://mirrors.tuna.tsinghua.edu.cn/debian bookworm main
+deb-src http://mirrors.tuna.tsinghua.edu.cn/debian bookworm main
+deb http://mirrors.tuna.tsinghua.edu.cn/debian bookworm-updates main
+deb-src http://mirrors.tuna.tsinghua.edu.cn/debian bookworm-updates main
+deb http://mirrors.tuna.tsinghua.edu.cn/debian-security bookworm-security main
+deb-src http://mirrors.tuna.tsinghua.edu.cn/debian-security bookworm-security main
+EOF
+chmod 644 /etc/apt/sources.list
+
+# ------------------------------------------------------------------
+# 2. 源切换工具（图形 zenity + 命令行）
+# ------------------------------------------------------------------
+cat > /usr/local/bin/yuting-mirror <<'TOOL'
+#!/bin/bash
+# 屿汀 OS 软件源切换工具
+# 用法：
+#   yuting-mirror              -> 弹出图形选择菜单（需 zenity）
+#   yuting-mirror list         -> 列出可用源
+#   yuting-mirror use <编号>   -> 切换到指定源（需 root）
+#   yuting-mirror current      -> 显示当前源
+set -e
+SRC=/etc/apt/sources.list
+
+list_sources() {
+cat <<'LIST'
+可用软件源（均为 Debian main，DFSG 自由）：
+  1) 清华大学 TUNA      （国内，默认推荐）
+  2) 阿里云 Aliyun      （国内）
+  3) 华为云 HuaweiCloud （国内）
+  4) 中国科学技术大学 USTC（国内）
+  5) 网易 NetEase       （国内）
+  6) Debian 官方        （国外，速度较慢，兜底）
+LIST
+}
+
+write_source() {
+  local n="$1"
+  case "$n" in
+    1) M=http://mirrors.tuna.tsinghua.edu.cn/debian;      NAME="清华大学 TUNA" ;;
+    2) M=http://mirrors.aliyun.com/debian;                NAME="阿里云 Aliyun" ;;
+    3) M=http://mirrors.huaweicloud.com/debian;           NAME="华为云 HuaweiCloud" ;;
+    4) M=http://mirrors.ustc.edu.cn/debian;               NAME="中科大 USTC" ;;
+    5) M=http://mirrors.163.com/debian;                   NAME="网易 NetEase" ;;
+    6) M=http://deb.debian.org/debian;                    NAME="Debian 官方" ;;
+    *) echo "无效编号: $n" >&2; exit 1 ;;
+  esac
+  cat > "$SRC" <<EOF
+# 屿汀 OS 软件源 —— $NAME（由 yuting-mirror 生成）
+# 只启用 main，保持 DFSG 合规
+deb $M bookworm main
+deb-src $M bookworm main
+deb $M bookworm-updates main
+deb-src $M bookworm-updates main
+deb $M-security bookworm-security main
+deb-src $M-security bookworm-security main
+EOF
+  echo "已切换到：$NAME"
+  echo "正在更新软件包索引..."
+  apt-get update && echo "完成！" || echo "更新失败，可稍后手动执行 sudo apt-get update"
+}
+
+current_source() {
+  local line
+  line=$(grep -m1 '^deb ' "$SRC" || true)
+  echo "当前源：$line"
+}
+
+# --- 命令行模式 ---
+case "${1:-gui}" in
+  list)    list_sources; exit 0 ;;
+  current) current_source; exit 0 ;;
+  use)
+    [ $# -ge 2 ] || { echo "用法: yuting-mirror use <编号>" >&2; exit 1; }
+    if [ "$(id -u)" -ne 0 ]; then echo "请用 sudo yuting-mirror use <编号>" >&2; exit 1; fi
+    write_source "$2"; exit 0 ;;
+  gui|"") ;;
+  *) echo "未知参数: $1" >&2; list_sources; exit 1 ;;
+esac
+
+# --- 图形模式（zenity）---
+if ! command -v zenity >/dev/null 2>&1; then
+  echo "未安装 zenity，请使用命令行模式：sudo yuting-mirror use <编号>"
+  list_sources; exit 1
+fi
+CHOICE=$(zenity --list --radiolist \
+  --title="屿汀 OS 软件源切换" \
+  --text="选择一个软件源（默认推荐清华大学）：" \
+  --column="选择" --column="编号" --column="软件源" --column="说明" \
+  TRUE  1 "清华大学 TUNA" "国内高速（默认推荐）" \
+  FALSE 2 "阿里云 Aliyun" "国内" \
+  FALSE 3 "华为云 HuaweiCloud" "国内" \
+  FALSE 4 "中科大 USTC" "国内" \
+  FALSE 5 "网易 NetEase" "国内" \
+  FALSE 6 "Debian 官方" "国外较慢（兜底）" 2>/dev/null) || exit 0
+[ -n "$CHOICE" ] || exit 0
+if [ "$(id -u)" -ne 0 ]; then
+  echo "$CHOICE" > /tmp/yuting-mirror-choice
+  gksu -u root "yuting-mirror use $CHOICE" 2>/dev/null || \
+    pkexec env DISPLAY="$DISPLAY" yuting-mirror use "$CHOICE" 2>/dev/null || \
+    zenity --error --text="需要管理员权限。请在终端执行：sudo yuting-mirror use $CHOICE"
+else
+  write_source "$CHOICE"
+fi
+TOOL
+chmod 755 /usr/local/bin/yuting-mirror
+
+# ------------------------------------------------------------------
+# 3. 桌面启动器：图形化切换软件源
+# ------------------------------------------------------------------
+mkdir -p /etc/skel/Desktop
+cat > /etc/skel/Desktop/yuting-mirror.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=切换软件源
+Name[en_US]=Switch Software Source
+Comment=选择国内软件源（清华/阿里/华为/中科大/网易）
+Exec=pkexec env DISPLAY=$DISPLAY yuting-mirror
+Icon=applications-system
+Terminal=false
+Categories=System;Settings;
+DESKTOP
+chmod 644 /etc/skel/Desktop/yuting-mirror.desktop
+
+echo "国内软件源配置与切换工具已注入"

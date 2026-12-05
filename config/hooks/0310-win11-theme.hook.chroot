@@ -1,0 +1,181 @@
+#!/bin/sh
+# 屿汀 OS — Win11 风格现代桌面主题
+#
+# 目标：
+#   1) 默认外观升级为 Win11 式现代风格（Orchis 圆角、扁平、克制配色）
+#   2) 提供多套指针主题（Bibata 6 变体 + DMZ + Adwaita），可自由切换
+#   3) 提供 8 张原创清新壁纸，可自由切换
+#   4) 系统 logo 应用到开始菜单
+#
+# 许可证边界（全部 BSD/GPL/OFL 自由许可，随 Debian main 分发）：
+#   - orchis-gtk-theme     GPL-3+   （Debian main，GTK 主题 CSS）
+#   - bibata-cursor-theme  GPL-3.0  （Debian main，指针）
+#   - 壁纸与 logo          本项目自绘，纯渐变/几何，无第三方素材（CC0/MIT）
+#
+# 说明：构建阶段 chroot 无图形会话，gsettings 不生效；因此这里只安装主题包、
+#       布置素材，并放一个登录自启动脚本在真实桌面会话里应用设置。
+# 不设 set -e：主题增强属非致命项，个别包失败不应中断 ISO 构建。
+
+# ------------------------------------------------------------------
+# 1. 安装主题包（清华源，已在 0250 hook 配好）
+# ------------------------------------------------------------------
+export DEBIAN_FRONTEND=noninteractive
+if ! dpkg -s orchis-gtk-theme >/dev/null 2>&1; then
+    apt-get update -qq >/dev/null 2>&1 || true
+    apt-get install -y orchis-gtk-theme >/dev/null 2>&1 || true
+fi
+# 三套指针主题：Bibata（6 变体，现代）/ Breeze（2 变体，KDE 风）/ DMZ（基础）
+if ! dpkg -s bibata-cursor-theme >/dev/null 2>&1; then
+    apt-get install -y bibata-cursor-theme >/dev/null 2>&1 || true
+fi
+if ! dpkg -s breeze-cursor-theme >/dev/null 2>&1; then
+    apt-get install -y breeze-cursor-theme >/dev/null 2>&1 || true
+fi
+
+# 记录实际装了哪些主题/指针，供登录脚本做存在性判断
+{
+    echo "# 构建时探测到的可用主题与指针（供登录脚本校验）"
+    for t in Orchis Orchis-Dark Orchis-Light Arc Arc-Dark Adwaita Adwaita-dark; do
+        [ -d "/usr/share/themes/$t" ] && echo "theme:$t"
+    done
+    for c in Bibata-Modern-Ice Bibata-Modern-Classic Bibata-Modern-Amber \
+             Bibata-Original-Ice Bibata-Original-Classic Bibata-Original-Amber \
+             breeze_cursors Breeze_Snow DMZ-White DMZ-Black Adwaita; do
+        [ -d "/usr/share/icons/$c/cursors" ] && echo "cursor:$c"
+    done
+} > /usr/share/yuting-desktop-availability.txt 2>/dev/null || true
+
+# 系统级默认指针设为 Bibata 现代冰蓝（影响登录界面等 gsettings 尚未生效的场景）。
+# Breeze 安装时会用 update-alternatives 抢走默认值，这里显式抢回来。
+if [ -d /usr/share/icons/Bibata-Modern-Ice/cursors ]; then
+    update-alternatives --set x-cursor-theme /usr/share/icons/Bibata-Modern-Ice/cursor.theme \
+        >/dev/null 2>&1 || true
+fi
+
+# ------------------------------------------------------------------
+# 2. 登录时应用的 Win11 风格设置
+# ------------------------------------------------------------------
+cat > /usr/local/bin/yuting-win11-theme <<'SCRIPT'
+#!/bin/bash
+# 在真实桌面会话里应用 Win11 式现代外观；标记文件防重复执行。
+MARK="$HOME/.config/yuting-win11-applied"
+[ -f "$MARK" ] && exit 0
+export DISPLAY="${DISPLAY:-:0}"
+
+# 等 win10-setup 先跑完（它负责布局），再做外观覆盖
+sleep 4
+
+has_theme() { [ -d "/usr/share/themes/$1" ]; }
+has_cursor() { [ -d "/usr/share/icons/$1/cursors" ]; }
+
+# --- GTK / 窗口主题：优先 Orchis（现代圆角），回退 Arc ---
+if has_theme "Orchis"; then
+    gsettings set org.cinnamon.desktop.interface gtk-theme 'Orchis'
+    gsettings set org.cinnamon.desktop.wm.preferences theme 'Orchis'
+elif has_theme "Arc"; then
+    gsettings set org.cinnamon.desktop.interface gtk-theme 'Arc'
+    gsettings set org.cinnamon.desktop.wm.preferences theme 'Arc'
+fi
+
+# --- 图标：Papirus（扁平现代）---
+if [ -d /usr/share/icons/Papirus ]; then
+    gsettings set org.cinnamon.desktop.interface icon-theme 'Papirus'
+fi
+
+# --- 指针：默认 Bibata 现代款，回退 DMZ ---
+if has_cursor "Bibata-Modern-Ice"; then
+    gsettings set org.cinnamon.desktop.interface cursor-theme 'Bibata-Modern-Ice'
+    gsettings set org.cinnamon.desktop.interface cursor-size 24
+elif has_cursor "DMZ-White"; then
+    gsettings set org.cinnamon.desktop.interface cursor-theme 'DMZ-White'
+fi
+
+# --- 字体微调：现代 UI 用 10.5pt，接近 Win11 观感 ---
+gsettings set org.cinnamon.desktop.interface font-name 'Noto Sans CJK SC 10.5' 2>/dev/null || true
+gsettings set org.cinnamon.desktop.wm.preferences titlebar-font 'Noto Sans CJK SC Bold 10.5' 2>/dev/null || true
+
+# --- 开始菜单图标：换成屿汀新 logo ---
+if [ -f /usr/share/pixmaps/yuting-logo.png ]; then
+    gsettings set org.cinnamon app-menu-icon-name 'yuting-logo' 2>/dev/null || true
+fi
+
+# --- 壁纸：默认晨雾蓝（清新），可选 8 张 ---
+WP=/usr/share/backgrounds/yuting/01-morning-mist.png
+[ -f "$WP" ] || WP=$(ls /usr/share/backgrounds/yuting/*.png 2>/dev/null | head -1)
+if [ -n "$WP" ] && [ -f "$WP" ]; then
+    gsettings set org.cinnamon.desktop.background picture-uri "file://$WP"
+    gsettings set org.cinnamon.desktop.background picture-options 'zoom'
+fi
+
+mkdir -p "$HOME/.config"
+date +%s > "$MARK"
+SCRIPT
+chmod 755 /usr/local/bin/yuting-win11-theme
+
+# ------------------------------------------------------------------
+# 3. 自启动（字母序在 yuting-win10-setup 之后，脚本内另加 sleep 兜底）
+# ------------------------------------------------------------------
+mkdir -p /etc/skel/.config/autostart
+cat > /etc/skel/.config/autostart/yuting-win11-theme.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Yuting Win11 Theme Setup
+Exec=/usr/local/bin/yuting-win11-theme
+Hidden=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+DESKTOP
+chmod 644 /etc/skel/.config/autostart/yuting-win11-theme.desktop
+
+# ------------------------------------------------------------------
+# 4. "外观设置"快捷入口：一键打开主题/指针/壁纸选择面板
+# ------------------------------------------------------------------
+cat > /usr/local/bin/yuting-appearance <<'SH'
+#!/bin/bash
+# 打开 Cinnamon 的「主题」设置页（可切换 GTK 主题、指针、壁纸、图标）
+exec cinnamon-settings themes
+SH
+chmod 755 /usr/local/bin/yuting-appearance
+
+cat > /usr/share/applications/yuting-appearance.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=外观设置
+Name[zh_CN]=外观设置
+GenericName=主题与壁纸
+Comment=切换桌面主题、指针样式和壁纸
+Comment[zh_CN]=切换桌面主题、指针样式和壁纸
+Exec=yuting-appearance
+Icon=preferences-desktop-theme
+Terminal=false
+Categories=Settings;DesktopSettings;
+Keywords=theme;appearance;wallpaper;cursor;外观;主题;壁纸;指针;
+DESKTOP
+chmod 644 /usr/share/applications/yuting-appearance.desktop
+
+# 桌面上的快捷入口（方便普通用户发现）
+mkdir -p /etc/skel/Desktop
+cp /usr/share/applications/yuting-appearance.desktop /etc/skel/Desktop/ 2>/dev/null || true
+chmod 755 /etc/skel/Desktop/yuting-appearance.desktop 2>/dev/null || true
+
+# ------------------------------------------------------------------
+# 5. 系统 logo 注册到图标主题（开始菜单/关于页面可引用）
+# ------------------------------------------------------------------
+if [ -f /usr/share/pixmaps/yuting-logo.png ]; then
+    for sz in 16 24 32 48 64 128 256; do
+        d="/usr/share/icons/hicolor/${sz}x${sz}/apps"
+        mkdir -p "$d"
+        if command -v convert >/dev/null 2>&1; then
+            convert /usr/share/pixmaps/yuting-logo.png -resize ${sz}x${sz} "$d/yuting-logo.png" 2>/dev/null || true
+        fi
+    done
+    # 无 convert 时至少放一份原图到 256
+    [ -f "/usr/share/icons/hicolor/256x256/apps/yuting-logo.png" ] || \
+        cp /usr/share/pixmaps/yuting-logo.png /usr/share/icons/hicolor/256x256/apps/yuting-logo.png 2>/dev/null || true
+    mkdir -p /usr/share/icons/hicolor/scalable/apps 2>/dev/null || true
+    gtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true
+fi
+
+update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
+
+echo "yuting win11 theme done"

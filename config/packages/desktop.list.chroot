@@ -1,0 +1,54 @@
+# 桌面版附加包（Debian main，DFSG 干净）
+# 只在 DESKTOP=1 时加入构建
+# 桌面环境：Cinnamon（底部任务栏 + 左下开始菜单 + 右上窗口按钮，Win10 式操作）
+task-cinnamon-desktop
+cinnamon
+cinnamon-common
+
+# 主题 / 图标 / 指针（全部 DFSG 自由，不使用微软版权资源）
+arc-theme
+papirus-icon-theme
+dmz-cursor-theme
+gnome-themes-extra
+
+# ------------------------------------------------------------------
+# Windows 软件对应表（全部只取 Debian main）
+#   此电脑/资源管理器 -> nemo（cinnamon 依赖，已带入）
+#   记事本           -> gedit
+#   画图             -> gimp（功能超越 Windows 画图）
+#   计算器           -> gnome-calculator
+#   PDF 阅读器       -> atril
+#   照片查看器       -> ristretto
+#   压缩软件         -> file-roller（归档管理器）
+#   截图工具         -> gnome-screenshot
+#   办公套件 Word/Excel/PPT -> libreoffice-writer / libreoffice-calc / libreoffice-impress
+#   媒体播放器       -> vlc
+#   浏览器           -> firefox-esr
+#   终端             -> gnome-terminal
+# ------------------------------------------------------------------
+gedit
+gimp
+gnome-calculator
+atril
+ristretto
+file-roller
+gnome-screenshot
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+vlc
+firefox-esr
+gnome-terminal
+
+# 中文输入法与字体（Debian main 内可用）
+fonts-noto-cjk
+ibus
+ibus-pinyin
+
+# ------------------------------------------------------------------
+# 屿汀图形安装器（Calamares，Debian main，GPL/LGPL 自由软件）
+#   替代 debian-installer 的蓝色文本界面，提供全中文图形化安装
+#   品牌配置由 0400-calamares-branding.hook.chroot 注入
+# ------------------------------------------------------------------
+calamares
+calamares-settings-debian

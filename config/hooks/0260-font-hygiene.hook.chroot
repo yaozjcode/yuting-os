@@ -1,0 +1,28 @@
+#!/bin/sh
+# 屿汀 OS — 字体卫生：移除非标准许可字体，确保开源发布零版权争议
+#
+# 判定依据（逐包读 Debian copyright 实证，见 licenses/FONT-LICENSES.md）：
+#   - fonts-symbola：上游许可是 "free for any use" 自定义表述、非标准 SPDX
+#     许可证。虽可分发，但 GitHub/Gitee 自动许可证扫描会标 ⚪ 未知，
+#     为「一点风险都没有」直接移除。它只被 task-desktop 的 Recommends 引用，
+#     移除不破坏任何功能。
+#   - fonts-urw-base35(AGPL-3+Font exception)、fonts-freefont-ttf(GPL-3+例外)、
+#     fonts-liberation(GPL-2+例外)：带字体例外，明确允许随系统嵌入分发，
+#     且被 Ghostscript/VLC 硬依赖，保留（法律上可分发，文档里写清例外条款）。
+#   - 其余 17 个字体包为 OFL-1.1 / Apache-2.0 / Bitstream Vera，干净。
+
+# 不设 set -e：字体清理是非致命增强，失败不中断构建。
+
+if dpkg -s fonts-symbola >/dev/null 2>&1; then
+  DEBIAN_FRONTEND=noninteractive apt-get purge -y fonts-symbola >/dev/null 2>&1 || true
+  apt-get autoremove -y >/dev/null 2>&1 || true
+fi
+
+# 品牌素材用到的 Noto Sans SC 字体文件随 ISO 附带一份，供用户查阅来源与许可。
+# （系统本身已有 fonts-noto-cjk，运行时不依赖这份独立 OTF。）
+if [ -d /usr/share/doc/fonts-noto-cjk ]; then
+  mkdir -p /usr/share/doc/yuting-licenses/fonts
+  cp /usr/share/doc/fonts-noto-cjk/copyright /usr/share/doc/yuting-licenses/fonts/ 2>/dev/null || true
+fi
+
+echo "yuting font hygiene done"

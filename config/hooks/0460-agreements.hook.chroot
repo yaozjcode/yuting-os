@@ -1,0 +1,50 @@
+#!/bin/sh
+# 屿汀 OS — 安装前强制同意协议（Calamares license 模块）
+# 协议 HTML 由 build-iso.sh 经 includes.chroot 注入到
+# /usr/share/doc/yuting-licenses/；本 hook 只写 Calamares 配置。
+# 三份协议 required: true —— 不勾选无法进入下一步，不可跳过。
+# 本脚本在 chroot 内执行（live-build .hook.chroot），路径均为 chroot 内绝对路径。
+
+# 不设 set -e：协议页是合规增强，配置失败不应中断整个构建。
+
+LIC=/usr/share/doc/yuting-licenses
+if [ ! -f "$LIC/01-use.html" ]; then
+  echo "WARN: 协议文件未在 includes 中，跳过 license 配置"
+  exit 0
+fi
+
+mkdir -p /etc/calamares/modules
+
+cat > /etc/calamares/modules/license.conf <<'EOF'
+---
+entries:
+  - id: yuting-use
+    name: 屿汀操作系统使用协议
+    vendor: 屿汀项目（个人开发）
+    type: software
+    required: true
+    expand: true
+    url: file:///usr/share/doc/yuting-licenses/01-use.html
+  - id: yuting-disclaimer
+    name: 安全与免责声明
+    vendor: 屿汀项目（个人开发）
+    type: software
+    required: true
+    expand: true
+    url: file:///usr/share/doc/yuting-licenses/02-disclaimer.html
+  - id: yuting-privacy
+    name: 隐私与数据声明
+    vendor: 屿汀项目（个人开发）
+    type: software
+    required: true
+    expand: true
+    url: file:///usr/share/doc/yuting-licenses/03-privacy.html
+EOF
+
+# 在 welcome 之后插入 license（幂等）
+S=/etc/calamares/settings.conf
+if [ -f "$S" ] && ! grep -q '^  - license$' "$S"; then
+  sed -i '/^  - welcome$/a\  - license' "$S"
+fi
+
+echo "yuting agreements hook done"

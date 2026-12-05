@@ -1,0 +1,100 @@
+#!/bin/sh
+# 屿汀 OS — 文件双击体验
+#   1) .deb 双击 → gdebi 图形安装器（不再用终端 dpkg -i）
+#   2) .sh  双击 → 弹出选择：编辑 / 终端运行 / 管理员终端运行
+# 全部使用 Debian main 内的自由软件（gdebi + zenity + gedit + gnome-terminal）。
+
+# 不设 set -e：非致命增强，失败不中断构建。
+
+# ============ 1. .sh 双击选择菜单脚本 ============
+cat > /usr/local/bin/yuting-open-script <<'SCRIPTEOF'
+#!/bin/bash
+# 屿汀 OS：双击 .sh 后的选择菜单（zenity 图形对话框）
+FILE="$1"
+if [ -z "$FILE" ] || [ ! -f "$FILE" ]; then
+    zenity --error --title="屿汀 OS" --text="无法打开文件：${FILE:-（未指定）}" 2>/dev/null
+    exit 1
+fi
+
+CHOICE=$(zenity --list \
+    --title="屿汀 OS — 打开脚本" \
+    --text="选择如何处理：\n$(basename "$FILE")" \
+    --radiolist --column="选择" --column="操作" \
+    TRUE  "✎ 编辑内容（文本编辑器）" \
+    FALSE "▷ 在终端中运行" \
+    FALSE "★ 以管理员身份在终端中运行" \
+    --width=480 --height=280 --ok-label="确定" --cancel-label="取消" 2>/dev/null)
+
+case "$CHOICE" in
+    *编辑内容*)
+        gedit "$FILE" >/dev/null 2>&1 &
+        ;;
+    *在终端中运行*)
+        gnome-terminal --title="运行脚本" -- bash -c \
+          "cd \"\$(dirname \"$FILE\")\" && bash \"$FILE\"; echo; echo '—— 脚本已结束，按 Enter 关闭 ——'; read -r" >/dev/null 2>&1 &
+        ;;
+    *管理员身份*)
+        gnome-terminal --title="管理员运行脚本" -- bash -c \
+          "cd \"\$(dirname \"$FILE\")\" && pkexec bash \"$FILE\"; echo; echo '—— 脚本已结束，按 Enter 关闭 ——'; read -r" >/dev/null 2>&1 &
+        ;;
+    *)
+        exit 0
+        ;;
+esac
+SCRIPTEOF
+chmod 755 /usr/local/bin/yuting-open-script
+
+# ============ 2. 对应的 desktop 入口 ============
+cat > /usr/share/applications/yuting-script-choice.desktop <<'DTEOF'
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=打开 Shell 脚本
+GenericName=脚本打开方式
+Comment=选择编辑或在终端运行脚本
+Exec=yuting-open-script %f
+Icon=utilities-terminal
+Terminal=false
+NoDisplay=true
+MimeType=application/x-shellscript;application/x-sh;text/x-shellscript;
+Categories=Utility;
+DTEOF
+
+# ============ 3. MIME 关联（系统级 + 新用户 skel）============
+# 系统级：/etc/xdg/mimeapps.list（对所有用户生效）
+mkdir -p /etc/xdg /etc/skel/.config
+cat > /etc/xdg/mimeapps.list <<'MIMEEOF'
+[Default Applications]
+application/vnd.debian.binary-package=gdebi.desktop
+application/x-deb=gdebi.desktop
+application/x-shellscript=yuting-script-choice.desktop
+application/x-sh=yuting-script-choice.desktop
+text/x-shellscript=yuting-script-choice.desktop
+
+[Added Associations]
+application/vnd.debian.binary-package=gdebi.desktop;
+application/x-deb=gdebi.desktop;
+application/x-shellscript=yuting-script-choice.desktop;
+application/x-sh=yuting-script-choice.desktop;
+text/x-shellscript=yuting-script-choice.desktop;
+MIMEEOF
+
+# 用户级：skel（新用户首次登录时复制到 ~/.config/mimeapps.list）
+cp /etc/xdg/mimeapps.list /etc/skel/.config/mimeapps.list
+
+# ============ 4. 修正 gdebi.desktop 的 MimeType（覆盖 x-deb）============
+GDEBI_DT=/usr/share/applications/gdebi.desktop
+if [ -f "$GDEBI_DT" ]; then
+    if ! grep -q "application/x-deb" "$GDEBI_DT"; then
+        sed -i 's|^MimeType=.*|MimeType=application/vnd.debian.binary-package;application/x-deb;|' "$GDEBI_DT"
+    fi
+    # 去掉 Name 里的 GDebi 字样，改中文
+    sed -i 's|^Name=.*|Name=图形化安装.deb软件包|' "$GDEBI_DT"
+    sed -i '/^Name\[/d' "$GDEBI_DT"
+fi
+
+# ============ 5. 刷新 MIME 数据库 ============
+update-mime-database /usr/share/mime >/dev/null 2>&1 || true
+update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
+
+echo "yuting file associations done"

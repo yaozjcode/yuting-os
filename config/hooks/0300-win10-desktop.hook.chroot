@@ -1,0 +1,109 @@
+#!/bin/sh
+# Win10 风格桌面配置注入（Cinnamon）
+# 说明：构建阶段 chroot 无图形会话，gsettings 无法生效；
+#       因此这里只放置脚本与自启动项，用户登录桌面后自动执行一次。
+set -e
+
+# ------------------------------------------------------------------
+# 1. 登录时执行的 Win10 风格配置脚本
+# ------------------------------------------------------------------
+cat > /usr/local/bin/yuting-win10-setup <<'SCRIPT'
+#!/bin/bash
+# 首次登录时把 Cinnamon 调成 Win10 式操作布局；标记文件防止重复执行
+MARK="$HOME/.config/yuting-win10-applied"
+[ -f "$MARK" ] && exit 0
+
+# 等 dbus/dconf 就绪
+export DISPLAY="${DISPLAY:-:0}"
+sleep 2
+
+# --- 窗口按钮：右上角 最小化/最大化/关闭（Win10 顺序）---
+gsettings set org.cinnamon.desktop.wm.preferences button-layout ':minimize,maximize,close'
+
+# --- 开始菜单：图标 + “开始” 标签 ---
+gsettings set org.cinnamon app-menu-label '开始'
+gsettings set org.cinnamon app-menu-icon-name 'cinnamon-symbolic'
+
+# --- 面板：保持默认底部布局（Cinnamon 5.6 默认即 Win10 式），关闭自动隐藏 ---
+gsettings set org.cinnamon panels-autohide "['panel1:false']"
+
+# --- 桌面图标：由 Nemo 显示“此电脑”“回收站”，对齐左上（Win10 习惯）---
+gsettings set org.nemo.desktop show-desktop-icons true
+gsettings set org.nemo.desktop computer-icon-visible true
+gsettings set org.nemo.desktop trash-icon-visible true
+gsettings set org.nemo.desktop home-icon-visible true
+gsettings set org.nemo.desktop volumes-visible false
+
+# --- 主题/图标/指针：蓝色系 Arc + Papirus 扁平图标 + 经典指针 ---
+gsettings set org.cinnamon.desktop.interface gtk-theme 'Arc'
+gsettings set org.cinnamon.desktop.interface icon-theme 'Papirus'
+gsettings set org.cinnamon.desktop.interface cursor-theme 'DMZ-White'
+gsettings set org.cinnamon.desktop.wm.preferences theme 'Arc'
+
+# --- 壁纸：Win10 风格蓝色渐变（自绘，无微软版权素材）---
+if [ -f /usr/share/backgrounds/yuting/win10-blue.svg ]; then
+  gsettings set org.cinnamon.desktop.background picture-uri 'file:///usr/share/backgrounds/yuting/win10-blue.svg'
+  gsettings set org.cinnamon.desktop.background picture-options 'zoom'
+fi
+
+# --- 任务栏：默认已用 grouped-window-list（同类窗口合并），符合 Win10 习惯 ---
+
+# --- 文件夹默认用 nemo（资源管理器）打开 ---
+xdg-mime default nemo.desktop inode/directory
+
+# --- 完成标记 ---
+mkdir -p "$HOME/.config"
+date +%s > "$MARK"
+SCRIPT
+chmod 755 /usr/local/bin/yuting-win10-setup
+
+# ------------------------------------------------------------------
+# 2. 自启动项：所有新用户从 skel 继承，登录即执行
+# ------------------------------------------------------------------
+mkdir -p /etc/skel/.config/autostart
+cat > /etc/skel/.config/autostart/yuting-win10-setup.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Yuting Win10 Desktop Setup
+Exec=/usr/local/bin/yuting-win10-setup
+Hidden=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+DESKTOP
+chmod 644 /etc/skel/.config/autostart/yuting-win10-setup.desktop
+
+# ------------------------------------------------------------------
+# 3. 壁纸：自绘 Win10 风格蓝色渐变（无微软版权素材）
+# ------------------------------------------------------------------
+mkdir -p /usr/share/backgrounds/yuting
+if command -v convert >/dev/null 2>&1; then
+  convert -size 1920x1080 gradient:'#0078D4-#004275' \
+    /usr/share/backgrounds/yuting/win10-blue.png 2>/dev/null || true
+fi
+cat > /usr/share/backgrounds/yuting/win10-blue.svg <<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0078D4"/>
+      <stop offset="100%" stop-color="#004275"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#g)"/>
+  <path d="M0 760 Q480 620 960 760 T1920 760 L1920 1080 L0 1080 Z" fill="#003A6B" opacity="0.45"/>
+</svg>
+SVG
+# GNOME/Cinnamon 背景属性指向该壁纸（登录脚本里也会再设一次）
+cat > /etc/skel/.config/yuting-wallpaper <<'EOF'
+/usr/share/backgrounds/yuting/win10-blue.svg
+EOF
+
+# ------------------------------------------------------------------
+# 4. 把“开始”菜单里的应用按 Windows 习惯分类（.desktop 分类已在各包中）
+#    追加常用软件到收藏夹，登录后可像固定任务栏一样置顶
+# ------------------------------------------------------------------
+mkdir -p /etc/skel/.local/share/cinnamon
+cat > /etc/skel/.local/share/cinnamon/favorites <<'EOF'
+['firefox-esr.desktop', 'nemo.desktop', 'gedit.desktop', 'libreoffice-writer.desktop', 'gnome-terminal.desktop', 'gimp.desktop']
+EOF
+
+echo "Win10 风格桌面配置已注入（登录时自动应用）"

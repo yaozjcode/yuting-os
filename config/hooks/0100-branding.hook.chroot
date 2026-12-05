@@ -1,0 +1,24 @@
+#!/bin/sh
+# 品牌信息注入：不使用 Debian / Canonical 官方商标
+set -e
+
+cat > /etc/issue <<'EOF'
+Yuting OS 1.0.0 (bookworm)  \n \l
+
+EOF
+
+cat > /etc/issue.net <<'EOF'
+Yuting OS 1.0.0
+EOF
+
+cat > /etc/yuting-release <<'EOF'
+NAME="Yuting OS"
+VERSION="1.0.0"
+ID=yuting
+VERSION_ID="1.0.0"
+PRETTY_NAME="Yuting OS 1.0.0"
+HOME_URL="https://example.invalid/yuting"
+BUG_REPORT_URL="https://example.invalid/yuting/issues"
+EOF
+
+chmod 644 /etc/issue /etc/issue.net /etc/yuting-release

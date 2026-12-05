@@ -1,0 +1,4 @@
+# 开源版附加包（仍只取 Debian main）
+python3
+python3-yaml
+git

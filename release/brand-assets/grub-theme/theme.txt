@@ -1,0 +1,47 @@
+# 屿汀 OS GRUB 主题
+title-text: "启动菜单"
+desktop-image: "../splash-grub.png"
+title-color: "#ffffff"
+title-font: "Yuting Sans 24"
+message-font: "Yuting Sans 16"
+terminal-font: "Yuting Sans 16"
+
++ boot_menu {
+    left = 8%
+    top = 24%
+    width = 46%
+    height = 54%
+    item_font = "Yuting Sans 16"
+    item_color = "#aebfe0"
+    selected_item_color = "#ffffff"
+    selected_item_font = "Yuting Sans 16"
+    item_height = 42
+    item_padding = 16
+    item_spacing = 8
+    icon_width = 0
+    icon_height = 0
+    item_icon_space = 0
+    selected_item_pixmap_style = "select_*.png"
+}
+
++ label {
+    left = 8%
+    top = 80%
+    width = 50%
+    height = 22
+    text = "未操作将自动启动第一项"
+    align = "left"
+    color = "#7f97bd"
+    font = "Yuting Sans 16"
+}
+
++ label {
+    left = 8%
+    top = 88%
+    width = 60%
+    height = 22
+    text = "↑↓ 选择      Enter 启动      e 编辑启动参数      c 命令行"
+    align = "left"
+    color = "#9db4d8"
+    font = "Yuting Sans 16"
+}

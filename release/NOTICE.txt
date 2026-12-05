@@ -1,0 +1,53 @@
+Yuting OS 1.0.0 - Third Party Notices
+========================================
+
+This product includes software developed by the Debian project and many
+individual contributors. Each component keeps its original copyright
+notice and license. The complete per-package notices are installed at:
+
+  /usr/share/doc/yuting-licenses/copyright-bundle.txt
+  /usr/share/doc/yuting-licenses/THIRD_PARTY.md
+  /usr/share/common-licenses/
+
+Linux kernel: GPL-2.0-only (unmodified Debian binary package).
+glibc: LGPL-2.1-or-later.
+systemd / coreutils / bash: GPL (see per-package copyright).
+OpenSSL 3.x: Apache-2.0.
+curl: curl license (MIT-like).
+Python 3: PSF-2.0.
+
+Fonts (21 packages, all DFSG-free): SIL OFL 1.1 / Apache-2.0 / Bitstream
+Vera / GPL-or-AGPL WITH font exception. Per-package evidence from the shipped
+copyright files: licenses/FONT-LICENSES.md. The AGPL-3 font (fonts-urw-base35)
+carries a Font exception permitting embedding/distribution with the system.
+Non-SPDX fonts-symbola has been removed. No commercial font (Microsoft YaHei,
+SimSun, FangZheng, etc.) is bundled or used.
+
+Brand artwork (logo / welcome / slides / wallpapers) is generated entirely by
+original geometry, gradients and text -- no third-party images or artwork.
+Chinese text in the brand assets is rendered with Noto Sans SC (SIL OFL 1.1,
+see /usr/share/doc/yuting-licenses/fonts/ and assets/fonts/OFL.txt). The eight
+desktop wallpapers under /usr/share/backgrounds/yuting/ are programmatically
+generated pure gradients and geometric shapes, released under CC0-1.0 / the
+project's MIT license. No Microsoft font, icon, wallpaper or artwork is used.
+
+Desktop theme and cursor packages (Debian main, freely redistributable):
+  orchis-gtk-theme     GPL-3+   (GTK theme CSS; installed, invoked at runtime)
+  bibata-cursor-theme  GPL-3.0  (cursor set, multiple variants)
+  arc-theme            GPL-3+   (alternative GTK theme)
+  dmz-cursor-theme     LGPL-2.1+ / GPL (classic cursor set)
+  papirus-icon-theme   GPL-3.0  (icon theme)
+These are aggregated distributions of independent works on the same medium;
+they do not cause the project's own code to be relicensed.
+
+"Yuting" is an independent, UNREGISTERED project name used by a personal
+developer. It is NOT a registered trademark; the MIT license grants no
+trademark rights. Not affiliated with, endorsed by, or sponsored by Debian,
+Canonical or Microsoft.
+
+SOURCE CODE OFFER: The complete written offer is in SOURCES-OFFER.md,
+shipped at the root of this source release and alongside this image. It states
+the scope, at-least-three-year validity, corresponding source, components,
+public download channels, no-fee terms and version correspondence.
+
+This notice is a development aid and is not legal advice.

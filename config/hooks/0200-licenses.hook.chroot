@@ -1,0 +1,21 @@
+#!/bin/sh
+# 把所有已安装包的 copyright 文件汇总进镜像，满足随分发附声明的义务
+set -e
+
+DEST=/usr/share/doc/yuting-licenses
+mkdir -p "$DEST"
+
+{
+  echo "Yuting OS - consolidated copyright notices"
+  echo "Generated at image build time."
+  echo "Authoritative source: /usr/share/doc/<package>/copyright for each installed package."
+  echo
+  for f in /usr/share/doc/*/copyright; do
+    [ -f "$f" ] || continue
+    echo "========== $f =========="
+    cat "$f"
+    echo
+  done
+} > "$DEST/copyright-bundle.txt"
+
+chmod 644 "$DEST/copyright-bundle.txt"
