@@ -10,6 +10,8 @@ isolinux
 syslinux-common
 dosfstools
 e2fsprogs
+# Calamares unpackfs 解压 live 镜像必需（/usr/bin/unsquashfs）
+squashfs-tools
 
 # 基础系统
 systemd-sysv
