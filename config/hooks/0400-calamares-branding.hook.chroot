@@ -26,9 +26,9 @@ windowPlacement: center
 strings:
     productName:         屿汀操作系统
     shortProductName:    屿汀
-    version:             1.0.0
+    version:             1.0.1
     shortVersion:        1.0
-    versionedName:       屿汀操作系统 1.0.0
+    versionedName:       屿汀操作系统 1.0.1
     shortVersionedName:  屿汀 1.0
     bootloaderEntryName: 屿汀 OS
     productUrl:          https://example.org/yuting
@@ -116,6 +116,18 @@ requirements:
         - ram
         - root
 EOF
+
+# --- 时区/语言：默认 Asia/Shanghai，禁用 GeoIP 自动定位 ---
+# 不设则 Calamares 默认 America/New_York；GeoIP 联网时会改成其它地区（如 Antarctica/Troll）
+cat > /etc/calamares/modules/locale.conf <<'LOCALEOF'
+---
+region: "Asia"
+zone: "Shanghai"
+geoip:
+  style: "none"
+  url: "https://geoip.kde.org/v1/calamares"
+  selector: ""
+LOCALEOF
 
 # --- 桌面启动器：中文名 + 屿汀图标 ---
 cat > /usr/share/applications/install-yuting.desktop <<'EOF'
