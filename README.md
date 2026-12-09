@@ -1,4 +1,4 @@
-# 屿汀操作系统（Yuting OS）1.0.0
+# 屿汀操作系统（Yuting OS）1.0.2
 
 一个面向 x86 PC / 服务器的 Debian 衍生发行版，**纯开源、个人开发者维护**。
 源码发布在 GitHub / Gitee，任何人都可自由使用、修改、再分发。
@@ -36,7 +36,7 @@ bash build/build.sh open        # 出完整桌面 ISO
 ```bash
 python3 -m pip install -i https://pypi.org/simple pycdlib
 python3 tools/build_mini_iso.py
-# 产物：release/artifacts/yuting-1.0.0-minimal-amd64.iso
+# 产物：release/artifacts/yuting-1.0.2-minimal-amd64.iso
 ```
 
 它是 busybox 根文件系统的验证镜像（约 12MB），**不是完整发行版**。完整 Debian ISO 请把整个 `yuting-os/` 目录拷到 Linux 机器，按 `docs/build-guide.md` 构建。
@@ -79,7 +79,7 @@ python3 tools/build_mini_iso.py
 
 | 产物 | 说明 |
 |---|---|
-| `yuting-1.0.0-open-desktop-amd64.iso` | 完整桌面版 ISO（约 2.1G），Cinnamon Win10 布局 + Calamares 中文安装器 + 上述双击体验 |
+| `yuting-1.0.2-open-desktop-amd64.iso` | 完整桌面版 ISO（约 2.1G），Cinnamon Win10 布局 + Calamares 中文安装器 + 上述双击体验 |
 | `SHA256SUMS` | ISO 校验值 |
 | `sbom.json` / `license-report.json` | 软件物料清单 / 合规报告 |
 

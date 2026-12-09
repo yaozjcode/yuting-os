@@ -39,7 +39,7 @@ def make_background():
 
     # 右下角品牌块（右对齐到 x=966）
     right = 966
-    d.text((right, 604), "屿汀 OS 1.0.0", font=f1, fill=(255, 255, 255), anchor="ra")
+    d.text((right, 604), "屿汀 OS 1.0.2", font=f1, fill=(255, 255, 255), anchor="ra")
     d.text((right, 648), "YUTING LINUX", font=f2, fill=(178, 204, 244), anchor="ra")
     d.line([(right - 208, 672), (right, 672)], fill=(140, 178, 236), width=2)
     d.text((right, 686), "简单 · 顺手 · 自由", font=f2, fill=(178, 204, 244), anchor="ra")

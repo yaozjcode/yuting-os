@@ -86,7 +86,7 @@ def build_sbom(root):
                     lic = default_license
                 packages.append({
                     "name": os.path.relpath(path, root).replace("\\", "/"),
-                    "versionInfo": "1.0.0",
+                    "versionInfo": "1.0.2",
                     "supplier": supplier,
                     "downloadLocation": "NOASSERTION",
                     "licenseDeclared": lic,
@@ -98,12 +98,12 @@ def build_sbom(root):
         "spdxVersion": "SPDX-2.3",
         "dataLicense": "CC0-1.0",
         "SPDXID": "SPDXRef-DOCUMENT",
-        "name": "Yuting OS 1.0.0",
+        "name": "Yuting OS 1.0.2",
         "creationInfo": {
             "created": datetime.datetime.now().isoformat(timespec="seconds") + "Z",
             "creators": ["Tool: yuting-sbom-1.0", "Organization: Yuting OS"],
         },
-        "documentNamespace": "https://example.invalid/yuting/spdx/1.0.0",
+        "documentNamespace": "https://example.invalid/yuting/spdx/1.0.2",
         "packages": packages,
         "comment": "UNKNOWN 映射为 NOASSERTION，表示尚未人工核实，不默认安全。",
     }

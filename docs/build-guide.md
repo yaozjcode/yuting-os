@@ -24,7 +24,7 @@ bash build/build.sh          # 完整桌面 ISO（默认）
 
 ```
 release/artifacts/
-├── yuting-1.0.0-open-desktop-amd64.iso
+├── yuting-1.0.2-open-desktop-amd64.iso
 ├── SHA256SUMS
 ├── license-report.json
 └── sbom.json
@@ -58,7 +58,7 @@ python3 -m pip install -i https://pypi.org/simple pycdlib
 python3 tools/build_mini_iso.py
 ```
 
-产物：`release/artifacts/yuting-1.0.0-minimal-amd64.iso`（约 12 MB）
+产物：`release/artifacts/yuting-1.0.2-minimal-amd64.iso`（约 12 MB）
 
 它包含：
 - Debian bookworm 官方 `linux-image-6.1.0-50-amd64-unsigned` 内核

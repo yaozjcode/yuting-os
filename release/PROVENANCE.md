@@ -6,22 +6,23 @@
 
 | 版本 | 源码状态 | 构建日期 | ISO 文件名 | SHA256 | 备注 |
 |---|---|---|---|---|---|
-| 1.0.1（当前发布版·安装器修复后） | 在 1.0.1 基础上修复桌面安装器不启动：pkexec 改 sudo env 保留 DISPLAY，并加 polkit 免密双保险 | 2026-12-09 | `yuting-1.0.1-open-desktop-amd64.iso` | `0eefd7e66c1bb5322c0cbb3fe78540413409be3f671e50920d9d589f13eb17d3` | 从 1.0.1 成品原地重打包 squashfs：替换 install-yuting 启动器 + 新增 /etc/polkit-1/rules.d/99-yuting-nopasswd.rules，按原精确引导参数重建 ISO；14 项独立反向读回断言全过 |
+| 1.0.2（当前发布版） | 在 1.0.1 修复版基础上升级版本号标识：chroot 内 6 个自有标识文件 + 两张启动图 + ISO 根层文档全部 1.0.2；安装器修复/时区/unsquashfs 全部保留 | 2026-12-09 | `yuting-1.0.2-open-desktop-amd64.iso` | `2ceb31c148a3e505f8cb25fe007281fdb590e03238ddfc0440bbea94db27d9fa` | 从 1.0.1 修复版 chroot 原地重打包 squashfs（xz），按原精确引导参数重建 ISO；独立反向读回断言（版本号+安装器修复+双引导+启动图）全过 |
+| 1.0.1（旧版·安装器修复后，已被1.0.2替代） | 在 1.0.1 基础上修复桌面安装器不启动：pkexec 改 sudo env 保留 DISPLAY，并加 polkit 免密双保险 | 2026-12-09 | `yuting-1.0.1-open-desktop-amd64.iso` | `0eefd7e66c1bb5322c0cbb3fe78540413409be3f671e50920d9d589f13eb17d3` | 从 1.0.1 成品原地重打包 squashfs：替换 install-yuting 启动器 + 新增 /etc/polkit-1/rules.d/99-yuting-nopasswd.rules，按原精确引导参数重建 ISO；14 项独立反向读回断言全过 |
 | 1.0.1（旧版·已作废） | 安装器用 pkexec，进桌面后点安装不启动 | 2026-12-06 | `yuting-1.0.1-open-desktop-amd64.iso` | `7ce1b04aee83a068c87fc294af199de921c14f211c24dc8aef54671855495c9e` | 仅供留底，勿发布；已被上一行替换 |
 | 1.0.0（v3 整改版，启动图统一后） | MIT 自研代码；协议三份整改版；产品名屿汀 OS；两张启动背景图均为屿汀品牌 | 2026-12-06 | `yuting-1.0.0-open-desktop-amd64.iso` | `039c0d62daf868fd41ead93767812688da10065878341926ddd659dcebac5043` | 从 v3 完整重建后，原地替换 BIOS/UEFI 两张启动背景图为屿汀版，同步更新 ISO 内 md5sum.txt / sha256sum.txt；含 Calamares unsquashfs + 默认时区修复。此版保留下载，tag v1.0.0 不动 |
 | 1.0.0（v3 整改版，文档微调后） | MIT 自研代码；协议三份整改版；产品名屿汀 OS；含安全更新提醒；README/SECURITY 措辞微调 | 2026-12-05 | `yuting-1.0.0-open-desktop-amd64.iso` | `94f8dac42c9f218e68f0d6b4e8a1e9c1136d3b14269ffd0ad5cbb64eddade2bf` | 从 v3 源码完整重建（非打补丁）；移除 apt 缓存瘦身以低于 2GiB；仅替换 ISO 根目录两文档后重组；启动图未统一，已作废 |
 | 1.0.0（旧版，已作废） | 构建机旧源码（firstboot 双许可、旧产品名） | 2026-12-04 | `yuting-os-1.0.0-amd64.iso` | `297dd41bc9ab3a6d190c4e815a2f5644`（MD5） | 仅供留底，不可发布 |
 
-## 1.0.1 当前成品
+## 1.0.2 当前成品
 
 - ISO 字节数：`2013265920`（约 1.875 GiB，低于 GitHub Release 2GiB 上限，余量约 134MB）
-- SHA256：`0eefd7e66c1bb5322c0cbb3fe78540413409be3f671e50920d9d589f13eb17d3`（安装器修复后；旧 1.0.1 值 `7ce1b04a…` 已作废，旧版 1.0.0 哈希 `039c0d62…` 保留有效，旧值 `3793a958…`、`94f8dac4…`、`02f4347e…` 均已作废）
-- 启动背景图：BIOS 用 `release/brand-assets/splash-bios-v2.png`（ISO 内 `/isolinux/splash.png`），UEFI 用 `release/brand-assets/splash-uefi-v2.png`（ISO 内 `/boot/grub/splash.png`）；两张均已把画面内 `YUTING OS 1.0.0` 改为 `YUTING OS 1.0.1`（用仓库开源字体 Noto Sans SC 绘制，仅替换末位数字，其余像素不变）
+- SHA256：`2ceb31c148a3e505f8cb25fe007281fdb590e03238ddfc0440bbea94db27d9fa`（1.0.2 版本号升级版；旧 1.0.1 修复版哈希 `0eefd7e6…`、旧 1.0.1 作废值 `7ce1b04a…` 均已作废，旧版 1.0.0 哈希 `039c0d62…` 保留有效，旧值 `3793a958…`、`94f8dac4…`、`02f4347e…` 均已作废）
+- 启动背景图：BIOS 用 `release/brand-assets/splash-bios-v2.png`（ISO 内 `/isolinux/splash.png`），UEFI 用 `release/brand-assets/splash-uefi-v2.png`（ISO 内 `/boot/grub/splash.png`）；两张均已把画面内版本号改为 `YUTING OS 1.0.2`（用仓库开源字体 Noto Sans SC 绘制，仅替换末位数字，其余像素不变）
 - ISO 卷标：`YUTING_open`
-- 发行日期：2026-12-06（安装器修复重打包 2026-12-09）
+- 发行日期：2026-12-09（1.0.2 版本号升级）
 - 引导：BIOS（isolinux）+ UEFI（grub efi.img）双引导，El Torito 已验证
-- 一致性验证：从成品 ISO 读回 `etc/yuting-release` 应为 `VERSION_ID="1.0.1"`、`/etc/calamares/modules/locale.conf` 应为 `zone: "Shanghai"`、`usr/bin/unsquashfs` 应存在；两张启动图读回哈希应与源码一致
-- 安装器修复验证（2026-12-09）：从 ISO 抽出 filesystem.squashfs 解包读回 `usr/local/bin/install-yuting` 应为 `sudo env DISPLAY="$DISPLAY" ... calamares` 且**无 pkexec calamares**；`etc/polkit-1/rules.d/99-yuting-nopasswd.rules` 应含 `polkit.Result.YES`；14 项断言（含反向对照）全过 VERIFY_PASS
+- 一致性验证：从成品 ISO 读回 `etc/yuting-release` 应为 `VERSION_ID="1.0.2"`、`/etc/calamares/modules/locale.conf` 应为 `zone: "Shanghai"`、`usr/bin/unsquashfs` 应存在；两张启动图读回哈希应与源码一致
+- 安装器修复验证（2026-12-09）：从 ISO 抽出 filesystem.squashfs 解包读回 `usr/local/bin/install-yuting` 应为 `sudo env DISPLAY="$DISPLAY" ... calamares` 且**无 pkexec calamares**；`etc/polkit-1/rules.d/99-yuting-nopasswd.rules` 应含 `polkit.Result.YES`；1.0.2 独立反向读回 24 项断言（含反向对照）全过 VERIFY_PASS
 
 ## 1.0.0 成品（保留下载，tag v1.0.0 不动）
 
@@ -47,5 +48,5 @@
 ## 溯源说明
 
 - 源码仓库：GitHub `https://github.com/yaozjcode/yuting-os`（主）｜Gitee `https://gitee.com/yaozjcode/yuting-os`（镜像）
-- 本项目未使用 git tag（构建机源码无 git 仓库），以"整改批次 + 本表哈希"作为溯源锚点；发布平台的 tag（v1.0.0 / v1.0.1）对应本表版本行。
-- 每次重建 ISO 后，必须更新本表并把最终 SHA256 同步写入 Release Notes 与 `SHA256SUMS`。
+- 本项目未使用 git tag（构建机源码无 git 仓库），以"整改批次 + 本表哈希"作为溯源锚点；发布平台的 tag（v1.0.0 / v1.0.1 / v1.0.2）对应本表版本行。
+- 每次重建 ISO 后，必须更新本表并把最终 SHA256 同步写入 Release Notes 与 `SHA256SUMS`。1.0.2 在 1.0.1 安装器修复版基线上仅升级版本号标识与启动图。
