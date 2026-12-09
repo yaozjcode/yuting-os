@@ -150,17 +150,35 @@ EOF
 rm -f /usr/share/applications/install-debian.desktop
 
 # --- 安装器启动脚本：基于 Debian 模板改造，去掉 Debian 字样 ---
+# 修复：live 用户 yuting 由 live-config 配为 NOPASSWD sudo（免密）。
+# 原 pkexec 会要求输入密码（默认 live，用户不知道）且会清空 DISPLAY/XAUTHORITY，
+# 导致双击图标后安装器静默退出（表现为"没反应"）。改用 sudo env 显式传 DISPLAY。
 cat > /usr/local/bin/install-yuting <<'EOF'
 #!/bin/sh
 # 屿汀 OS 图形安装器启动器
-sudo mv /etc/fstab /etc/fstab.orig.yuting 2>/dev/null || true
+DISPLAY="${DISPLAY:-:0}"
+export DISPLAY
 export QT_AUTO_SCREEN_SCALE_FACTOR=1
 xhost +si:localuser:root 2>/dev/null || true
-pkexec calamares
-xhost -si:localuser:root 2>/dev/null || true
+sudo mv /etc/fstab /etc/fstab.orig.yuting 2>/dev/null || true
+sudo env DISPLAY="$DISPLAY" QT_AUTO_SCREEN_SCALE_FACTOR=1 calamares
+rc=$?
 sudo mv /etc/fstab.orig.yuting /etc/fstab 2>/dev/null || true
+xhost -si:localuser:root 2>/dev/null || true
+exit $rc
 EOF
 chmod 755 /usr/local/bin/install-yuting
+
+# --- polkit 免密规则（双保险）：live 用户经 pkexec 提权无需密码 ---
+# 覆盖镜像源切换、脚本执行等仍用 pkexec 的入口；yuting 启动时被加入 sudo 组。
+cat > /etc/polkit-1/rules.d/99-yuting-nopasswd.rules <<'PKLEOF'
+polkit.addRule(function(action, subject) {
+    if (subject.isInGroup("sudo")) {
+        return polkit.Result.YES;
+    }
+});
+PKLEOF
+chmod 644 /etc/polkit-1/rules.d/99-yuting-nopasswd.rules
 
 # --- 桌面图标放到 skel（新用户首次登录可见）---
 # 注：图标 PNG（install-yuting.png）与壁纸（yuting-wallpaper.png）由
