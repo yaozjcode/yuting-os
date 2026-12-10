@@ -6,7 +6,8 @@
 
 | 版本 | 源码状态 | 构建日期 | ISO 文件名 | SHA256 | 备注 |
 |---|---|---|---|---|---|
-| 1.0.2（当前发布版） | 在 1.0.1 修复版基础上升级版本号标识：chroot 内 6 个自有标识文件 + 两张启动图 + ISO 根层文档全部 1.0.2；安装器修复/时区/unsquashfs 全部保留 | 2026-12-09 | `yuting-1.0.2-open-desktop-amd64.iso` | `2ceb31c148a3e505f8cb25fe007281fdb590e03238ddfc0440bbea94db27d9fa` | 从 1.0.1 修复版 chroot 原地重打包 squashfs（xz），按原精确引导参数重建 ISO；独立反向读回断言（版本号+安装器修复+双引导+启动图）全过 |
+| 1.0.2（当前发布版·setuid修复后） | 从属主完好的原始 squashfs 重建：chroot 内 6 个自有标识文件 + 两张启动图 + ISO 根层文档全部 1.0.2；安装器 sudo env 修复、polkit 免密、时区上海、unsquashfs 全部保留；**关键修复 setuid 属主**（sudo/su/pkexec 恢复 root:root 4755） | 2026-12-10 | `yuting-1.0.2-open-desktop-amd64.iso` | `1b9d88d4c5cd90f39f8d35b417dc7ed7d4a4fbcd0b7073782b3386a6ffe3c8b7` | 用 sudo 解包原始 filesystem.squashfs（root 属主完好），注入全部修复后 sudo mksquashfs 重打包，按原精确引导参数重建 ISO；28 项独立反向断言全过，含 sudo 属主 root+setuid 位、deepin1 属主文件数=0 |
+| 1.0.2（旧版·已作废，setuid属主损坏） | 版本号升级版，但首次解包 squashfs 用普通用户导致所有 setuid 程序属主变 1001:1001、丢失 setuid 位，桌面安装器双击无反应 | 2026-12-09 | `yuting-1.0.2-open-desktop-amd64.iso` | `2ceb31c148a3e505f8cb25fe007281fdb590e03238ddfc0440bbea94db27d9fa` | 仅供留底，勿发布；已被上一行替换 |
 | 1.0.1（旧版·安装器修复后，已被1.0.2替代） | 在 1.0.1 基础上修复桌面安装器不启动：pkexec 改 sudo env 保留 DISPLAY，并加 polkit 免密双保险 | 2026-12-09 | `yuting-1.0.1-open-desktop-amd64.iso` | `0eefd7e66c1bb5322c0cbb3fe78540413409be3f671e50920d9d589f13eb17d3` | 从 1.0.1 成品原地重打包 squashfs：替换 install-yuting 启动器 + 新增 /etc/polkit-1/rules.d/99-yuting-nopasswd.rules，按原精确引导参数重建 ISO；14 项独立反向读回断言全过 |
 | 1.0.1（旧版·已作废） | 安装器用 pkexec，进桌面后点安装不启动 | 2026-12-06 | `yuting-1.0.1-open-desktop-amd64.iso` | `7ce1b04aee83a068c87fc294af199de921c14f211c24dc8aef54671855495c9e` | 仅供留底，勿发布；已被上一行替换 |
 | 1.0.0（v3 整改版，启动图统一后） | MIT 自研代码；协议三份整改版；产品名屿汀 OS；两张启动背景图均为屿汀品牌 | 2026-12-06 | `yuting-1.0.0-open-desktop-amd64.iso` | `039c0d62daf868fd41ead93767812688da10065878341926ddd659dcebac5043` | 从 v3 完整重建后，原地替换 BIOS/UEFI 两张启动背景图为屿汀版，同步更新 ISO 内 md5sum.txt / sha256sum.txt；含 Calamares unsquashfs + 默认时区修复。此版保留下载，tag v1.0.0 不动 |
@@ -16,7 +17,9 @@
 ## 1.0.2 当前成品
 
 - ISO 字节数：`2013265920`（约 1.875 GiB，低于 GitHub Release 2GiB 上限，余量约 134MB）
-- SHA256：`2ceb31c148a3e505f8cb25fe007281fdb590e03238ddfc0440bbea94db27d9fa`（1.0.2 版本号升级版；旧 1.0.1 修复版哈希 `0eefd7e6…`、旧 1.0.1 作废值 `7ce1b04a…` 均已作废，旧版 1.0.0 哈希 `039c0d62…` 保留有效，旧值 `3793a958…`、`94f8dac4…`、`02f4347e…` 均已作废）
+- SHA256：`1b9d88d4c5cd90f39f8d35b417dc7ed7d4a4fbcd0b7073782b3386a6ffe3c8b7`（1.0.2 setuid 属主修复版；旧 1.0.2 缺陷版哈希 `2ceb31c1…`、旧 1.0.1 修复版哈希 `0eefd7e6…`、旧 1.0.1 作废值 `7ce1b04a…` 均已作废，旧版 1.0.0 哈希 `039c0d62…` 保留有效，旧值 `3793a958…`、`94f8dac4…`、`02f4347e…` 均已作废）
+- 属主修复（2026-12-10）：因首次解包 squashfs 未用 root，导致 sudo/su/pkexec 等 setuid 程序属主变 1001:1001、丢失 setuid 位，安装器调用 sudo 静默失败（桌面图标双击无反应）。从属主完好的原始 filesystem.squashfs 用 sudo 重新解包重建，验证 sudo=`-rwsr-xr-x root/root`、deepin1 属主文件数=0、28 项断言全过 VERIFY_PASS
+- **构建铁律**：重建 ISO 解包 squashfs 必须 `sudo unsquashfs`、重打包必须 `sudo mksquashfs`，否则属主与 setuid 位全毁，提权程序集体失效
 - 启动背景图：BIOS 用 `release/brand-assets/splash-bios-v2.png`（ISO 内 `/isolinux/splash.png`），UEFI 用 `release/brand-assets/splash-uefi-v2.png`（ISO 内 `/boot/grub/splash.png`）；两张均已把画面内版本号改为 `YUTING OS 1.0.2`（用仓库开源字体 Noto Sans SC 绘制，仅替换末位数字，其余像素不变）
 - ISO 卷标：`YUTING_open`
 - 发行日期：2026-12-09（1.0.2 版本号升级）
