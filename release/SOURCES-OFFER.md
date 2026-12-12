@@ -6,7 +6,7 @@
 **发行方**：Yuting OS 项目发布者
 **获取网址**：https://github.com/yaozjcode/yuting-os（主仓库）｜https://gitee.com/yaozjcode/yuting-os（镜像仓库）
 **声明有效期**：自发行之日起至少三年内有效
-**适用产品**：Yuting OS 1.0.2（屿汀操作系统，纯开源版，amd64）
+**适用产品**：Yuting OS 1.0.3（屿汀操作系统，纯开源版，amd64）
 **发行日期**：2026-12-09
 
 ## 1. 适用范围

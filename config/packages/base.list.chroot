@@ -40,3 +40,8 @@ sudo
 
 # 字体（Debian main，带字体例外，禁止商业字体）
 fonts-dejavu-core
+grub-common
+grub-efi-amd64-bin
+grub-pc-bin
+grub2-common
+efibootmgr

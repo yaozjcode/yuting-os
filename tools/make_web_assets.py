@@ -82,7 +82,7 @@ def og_image(path):
     fb = ImageFontCache(FONT_BD)
     fr = ImageFontCache(FONT_RG)
     d.text((470, 188), "屿汀 OS", font=fb.get(90), fill=(255, 255, 255))
-    d.text((474, 320), "YUTING LINUX  1.0.2", font=fr.get(27), fill=(190, 214, 250))
+    d.text((474, 320), "YUTING LINUX  1.0.3", font=fr.get(27), fill=(190, 214, 250))
     d.text((474, 382), "开箱即用的全中文桌面系统", font=fr.get(38), fill=(228, 238, 255))
     d.line([(474, 462), (1092, 462)], fill=(140, 178, 236), width=2)
     d.text((474, 488), "基于 Debian 12  ·  开源免费  ·  8 张原创壁纸  ·  多套指针主题",

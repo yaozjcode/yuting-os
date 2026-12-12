@@ -6,7 +6,7 @@
   - initramfs 用纯 Python 写 cpio newc + gzip
   - ISO 用纯 Python 库 pycdlib 生成（含 El Torito / boot info table）
 
-产物：release/artifacts/yuting-1.0.2-minimal-amd64.iso
+产物：release/artifacts/yuting-1.0.3-minimal-amd64.iso
 
 注意：这是"验证可启动性"的最小 live ISO（busybox 根文件系统），
 完整 Debian 发行版 ISO 仍需在 Linux 上用 build/build.sh 构建。
@@ -146,7 +146,7 @@ INIT_SCRIPT = """#!/bin/sh
 /bin/mount -t devpts devpts /dev/pts
 /bin/busybox --install -s /bin
 echo ""
-echo "  Yuting OS 1.0.2 - minimal live ISO"
+echo "  Yuting OS 1.0.3 - minimal live ISO"
 echo "  Debian bookworm kernel + busybox rootfs"
 echo "  Type 'busybox --list' to see available commands"
 echo ""
@@ -155,7 +155,7 @@ exec /bin/sh
 
 ISOLINUX_CFG = """DEFAULT yuting
 LABEL yuting
-  MENU LABEL Yuting OS 1.0.2 (minimal)
+  MENU LABEL Yuting OS 1.0.3 (minimal)
   KERNEL /vmlinuz
   APPEND initrd=/initrd.gz console=tty0 quiet
 PROMPT 0
@@ -207,7 +207,7 @@ def build():
     (rootfs / "etc/passwd").write_text("root:x:0:0:root:/root:/bin/sh\n", encoding="utf-8")
     (rootfs / "etc/group").write_text("root:x:0:\n", encoding="utf-8")
     (rootfs / "etc/yuting-release").write_text(
-        'NAME="Yuting OS"\nVERSION="1.0.2"\nID=yuting\n', encoding="utf-8")
+        'NAME="Yuting OS"\nVERSION="1.0.3"\nID=yuting\n', encoding="utf-8")
     for src in (ROOT / "release" / "NOTICE.txt", ROOT / "licenses" / "THIRD_PARTY.md"):
         shutil.copy2(src, rootfs / "usr/share/doc/yuting-licenses" / src.name)
 
@@ -217,12 +217,12 @@ def build():
     print("  cpio 原始 %d 字节，gzip 后 %d 字节" % (raw_size, initrd.stat().st_size))
 
     print("==> 5/5 生成 ISO")
-    iso_path = OUT / "yuting-1.0.2-minimal-amd64.iso"
+    iso_path = OUT / "yuting-1.0.3-minimal-amd64.iso"
     iso = pycdlib.PyCdlib()
     iso.new(interchange_level=4, joliet=True, rock_ridge="1.09",
             vol_ident="YUTING_LIVE", sys_ident="LINUX",
             pub_ident_str="Yuting OS", preparer_ident_str="Yuting OS",
-            app_ident_str="Yuting OS 1.0.2")
+            app_ident_str="Yuting OS 1.0.3")
 
     iso.add_directory("/ISOLINUX", rr_name="isolinux", joliet_path="/isolinux")
     iso.add_file(str(isolinux_bin), "/ISOLINUX/ISOLINUX.BIN",
@@ -255,8 +255,8 @@ def build():
     iso.close()
 
     digest = hashlib.sha256(iso_path.read_bytes()).hexdigest()
-    (OUT / "yuting-1.0.2-minimal-amd64.iso.sha256").write_text(
-        digest + "  yuting-1.0.2-minimal-amd64.iso\n", encoding="utf-8")
+    (OUT / "yuting-1.0.3-minimal-amd64.iso.sha256").write_text(
+        digest + "  yuting-1.0.3-minimal-amd64.iso\n", encoding="utf-8")
     print("完成: %s (%d 字节)" % (iso_path, iso_path.stat().st_size))
     print("SHA256: " + digest)
     return iso_path

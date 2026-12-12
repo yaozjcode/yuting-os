@@ -309,38 +309,6 @@
   });
 
   /* ------------------------------------------------------------
-     6.5 仓库链接提示（地址未填时给出反馈，避免像坏链接）
-     ------------------------------------------------------------ */
-  var toastEl = null;
-  var toastTimer = null;
-
-  function getToast() {
-    if (toastEl) return toastEl;
-    toastEl = document.createElement('div');
-    toastEl.className = 'toast';
-    toastEl.setAttribute('role', 'status');
-    toastEl.setAttribute('aria-live', 'polite');
-    document.body.appendChild(toastEl);
-    return toastEl;
-  }
-
-  function toast(msg) {
-    var el = getToast();
-    el.textContent = msg;
-    el.classList.add('is-on');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('is-on'); }, 2600);
-  }
-
-  Array.prototype.forEach.call(document.querySelectorAll('.js-repo'), function (a) {
-    a.addEventListener('click', function (e) {
-      e.preventDefault();
-      var where = a.getAttribute('data-where') || '仓库';
-      toast(where + ' 仓库即将公开，镜像发布后会挂在那里');
-    });
-  });
-
-  /* ------------------------------------------------------------
      7. 启动
      ------------------------------------------------------------ */
   function boot() {

@@ -2,7 +2,7 @@
 
 > 判定方法：从**成品 ISO 的 `/live/filesystem.squashfs`** 内逐个读取
 > `/usr/share/doc/<包名>/copyright` 原文，而非凭印象或网上二手信息。
-> 审计日期：2026-11-29。适用镜像：`yuting-1.0.2-open-desktop-amd64.iso`。
+> 审计日期：2026-11-29。适用镜像：`yuting-1.0.3-open-desktop-amd64.iso`。
 
 ## 1. 结论
 

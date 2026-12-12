@@ -1,4 +1,4 @@
-Yuting OS 1.0.0 - Third Party Notices
+Yuting OS 1.0.1 - Third Party Notices
 ========================================
 
 This product includes software developed by the Debian project and many

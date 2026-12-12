@@ -26,9 +26,9 @@ windowPlacement: center
 strings:
     productName:         屿汀操作系统
     shortProductName:    屿汀
-    version:             1.0.2
+    version:             1.0.3
     shortVersion:        1.0
-    versionedName:       屿汀操作系统 1.0.2
+    versionedName:       屿汀操作系统 1.0.3
     shortVersionedName:  屿汀 1.0
     bootloaderEntryName: 屿汀 OS
     productUrl:          https://example.org/yuting
@@ -190,3 +190,119 @@ chmod 755 "/etc/skel/Desktop/安装屿汀 OS.desktop"
 rm -rf /etc/calamares/branding/debian
 
 echo "yuting calamares branding done"
+
+
+# ============================================================
+# 1.0.3 修复：Calamares 引导阶段退出码 127 + 桌面主题
+# 根因：Debian live 的 bootloader-config 脚本 chroot 进目标系统联网装 grub，
+#       目标系统 resolv.conf 指向 systemd stub(127.0.0.53) 无法解析域名，
+#       grub 装不上 → update-grub 返回 127，安装中断。
+# 修复① 目标系统 DNS 改公共 DNS：
+cat > /etc/resolv.conf <<'DNSEOF'
+nameserver 8.8.8.8
+nameserver 114.114.114.114
+DNSEOF
+chmod 644 /etc/resolv.conf
+# 修复② 移除 Debian 特有的 bootloader-config/grubcfg 模块，改用标准 bootloader：
+if [ -f /etc/calamares/settings.conf ]; then
+  sed -i '/^  - bootloader-config$/d; /^  - grubcfg$/d' /etc/calamares/settings.conf
+fi
+# 修复③ 桌面主题 Menta(立体带边框) + Papirus 图标 + Bibata 光标，接近 Windows 观感：
+cat > /usr/share/glib-2.0/schemas/10_cinnamon.gschema.override <<'THEMEEOF'
+[org.cinnamon]
+favorite-apps=[ 'nemo.desktop', 'firefox-esr.desktop', 'org.gnome.Terminal.desktop', 'cinnamon-settings.desktop', 'libreoffice-writer.desktop' ]
+[org.cinnamon.settings-daemon.plugins.power]
+lock-on-suspend=true
+[org.cinnamon.desktop.interface]
+gtk-overlay-scrollbars=false
+gtk-theme='Menta'
+icon-theme='Papirus'
+cursor-theme='Bibata-Modern-Classic'
+[org.cinnamon.desktop.wm.preferences]
+theme='Menta'
+[org.cinnamon.theme]
+name='Menta'
+THEMEEOF
+glib-compile-schemas /usr/share/glib-2.0/schemas/ 2>/dev/null || true
+# grub 引导包（grub-common/grub-efi-amd64-bin/grub-pc-bin/grub2-common/efibootmgr）
+# 在构建阶段由 build 脚本 apt 预装进目标系统，见 docs/build-guide.md。
+# ============================================================
+
+
+# ============================================================
+# 1.0.3 原地修复批次（UEFI fallback loader，2026-12-12）
+# 现象：飞牛 NAS 等虚拟机（OVMF 固件、NVRAM 不保存启动项）装完重启
+#       直接掉进 UEFI Shell，找不到 grub 启动项。
+# 根因：Calamares bootloader 模块默认 installEFIFallback: false，
+#       仅靠 efibootmgr 写 NVRAM 启动项；NVRAM 不保存的固件重启后丢失。
+# 修复④：开启 fallback loader，安装器会把 grub 装成
+#         EFI/BOOT/BOOTX64.EFI，固件无需 NVRAM 条目即可引导。
+# 源码级验证：Calamares 3.2.61 的 bootloader/main.py:650
+#   if configuration.get("installEFIFallback", True):
+#       shutil.copy2(grubEfi, EFI/BOOT/BOOTX64.EFI)
+# schema (bootloader.schema.yaml:26) 定义 installEFIFallback: boolean，键名有效。
+if [ -f /etc/calamares/modules/bootloader.conf ]; then
+  sed -i 's/^installEFIFallback: false/installEFIFallback: true/' /etc/calamares/modules/bootloader.conf
+  grep -q '^installEFIFallback: true' /etc/calamares/modules/bootloader.conf || \
+    echo 'installEFIFallback: true' >> /etc/calamares/modules/bootloader.conf
+fi
+# ============================================================
+
+
+# ============================================================
+# 1.0.3 彻底修复批次（grub> 命令行，2026-12-12）
+# 现象：开启 installEFIFallback 后，飞牛等 NVRAM 不保存的固件能加载 GRUB，
+#       但 GRUB 找不到菜单配置，掉进 grub> 命令行。
+# 根因：Calamares 3.2.61 的 installEFIFallback 只复制 BOOTX64.EFI，
+#       不生成配套的 EFI/BOOT/grub.cfg（其源码注释亦承认需另加模块）。
+# 修复⑤：安装序列里 bootloader 之后插入 shellprocess job，在目标 chroot
+#       内执行 grub-install --removable，同时生成 BOOTX64.EFI + grub.cfg。
+#       失败时手写 fallback stub 兜底；非 UEFI/无 ESP 直接跳过。
+
+# 5a) 目标系统用的修复脚本（经 unpackfs 进入目标系统）
+cat > /usr/local/bin/yuting-efi-fix.sh <<'EFOF'
+#!/bin/bash
+LOG=/var/log/yuting-efi-fix.log
+{
+  echo "=== yuting-efi-fix $(date) ==="
+  ESP=""
+  for d in /boot/efi /efi; do
+    if [ -d "$d" ] && [ -d "$d/EFI" ]; then ESP="$d"; break; fi
+  done
+  [ -z "$ESP" ] && ESP=/boot/efi
+  echo "ESP=$ESP"
+  grub-install --target=x86_64-efi --efi-directory="$ESP" --removable 2>&1
+  echo "grub-install rc=$?"
+  if [ -f "$ESP/EFI/BOOT/grub.cfg" ]; then
+    echo "OK: EFI/BOOT/grub.cfg 已生成"
+  else
+    echo "WARN: 未找到 $ESP/EFI/BOOT/grub.cfg, 手写 stub"
+    mkdir -p "$ESP/EFI/BOOT"
+    cat > "$ESP/EFI/BOOT/grub.cfg" <<'CFGEOF'
+search --file --set=root /boot/grub/grub.cfg
+set prefix=($root)/boot/grub
+configfile $prefix/grub.cfg
+CFGEOF
+  fi
+  update-grub 2>&1
+  echo "update-grub rc=$?"
+} > "$LOG" 2>&1
+exit 0
+EFOF
+chmod 755 /usr/local/bin/yuting-efi-fix.sh
+
+# 5b) shellprocess 模块配置
+cat > /etc/calamares/modules/shellprocess.conf <<'SPOF'
+# 屿汀 OS: 安装后修复 UEFI fallback loader
+---
+script:
+  - "/usr/local/bin/yuting-efi-fix.sh"
+dontChroot: false
+timeout: 180
+SPOF
+
+# 5c) 在 bootloader 之后插入 shellprocess（幂等）
+if [ -f /etc/calamares/settings.conf ] && ! grep -q '^  - shellprocess$' /etc/calamares/settings.conf; then
+  sed -i '/^  - bootloader$/a\  - shellprocess' /etc/calamares/settings.conf
+fi
+# ============================================================

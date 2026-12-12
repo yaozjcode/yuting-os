@@ -1,6 +1,10 @@
-# 屿汀操作系统（Yuting OS）1.0.2
+# 屿汀操作系统（Yuting OS）1.0.3
 
 一个面向 x86 PC / 服务器的 Debian 衍生发行版，**纯开源、个人开发者维护**。
+
+> **1.0.3 更新说明（2026-12-11）**：修复安装器引导阶段 `bootloader-config` 退出码 127 导致安装失败的问题（目标系统 DNS 无效→grub 装不上）。三重修复：① 目标系统 resolv.conf 改公共 DNS；② 预装 grub 引导命令（grub-install/grub-mkconfig/efibootmgr，BIOS+UEFI 均支持）；③ 从 Calamares 序列移除 Debian 特有的 bootloader-config/grubcfg 模块，改用标准 bootloader 模块。桌面主题改为 Menta（立体带边框）+ Papirus 图标 + Bibata 光标，观感更接近 Windows。v1.0.0/v1.0.1/v1.0.2 的 Release 与 tag 保留不动。
+
+
 源码发布在 GitHub / Gitee，任何人都可自由使用、修改、再分发。
 
 > **发布定位**：本项目只发布**开源版**一个形态，供内部使用与开源社区使用。
@@ -36,7 +40,7 @@ bash build/build.sh open        # 出完整桌面 ISO
 ```bash
 python3 -m pip install -i https://pypi.org/simple pycdlib
 python3 tools/build_mini_iso.py
-# 产物：release/artifacts/yuting-1.0.2-minimal-amd64.iso
+# 产物：release/artifacts/yuting-1.0.3-minimal-amd64.iso
 ```
 
 它是 busybox 根文件系统的验证镜像（约 12MB），**不是完整发行版**。完整 Debian ISO 请把整个 `yuting-os/` 目录拷到 Linux 机器，按 `docs/build-guide.md` 构建。
@@ -79,7 +83,7 @@ python3 tools/build_mini_iso.py
 
 | 产物 | 说明 |
 |---|---|
-| `yuting-1.0.2-open-desktop-amd64.iso` | 完整桌面版 ISO（约 2.1G），Cinnamon Win10 布局 + Calamares 中文安装器 + 上述双击体验 |
+| `yuting-1.0.3-open-desktop-amd64.iso` | 完整桌面版 ISO（约 2.1G），Cinnamon Win10 布局 + Calamares 中文安装器 + 上述双击体验 |
 | `SHA256SUMS` | ISO 校验值 |
 | `sbom.json` / `license-report.json` | 软件物料清单 / 合规报告 |
 

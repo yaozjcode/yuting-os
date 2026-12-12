@@ -46,7 +46,7 @@ pd.rounded_rectangle([0, 0, PANEL_W - 1, PANEL_H - 1], radius=14,
 
 panel.alpha_composite(bm.icon(40), (22, 18))
 pd.text((74, 22), "屿汀 OS", font=f(FONT_BD, 17), fill=(240, 245, 255))
-pd.text((74, 44), "YUTING LINUX 1.0.2", font=f(FONT_RG, 10), fill=(140, 164, 204))
+pd.text((74, 44), "YUTING LINUX 1.0.3", font=f(FONT_RG, 10), fill=(140, 164, 204))
 
 pd.rounded_rectangle([22, 74, PANEL_W - 22, 108], radius=8, fill=(40, 46, 60, 220))
 pd.text((38, 83), "搜索应用与文件", font=f(FONT_RG, 12), fill=(130, 152, 190))

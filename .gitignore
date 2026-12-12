@@ -1,0 +1,26 @@
+# ===== 历史归档（不发布）=====
+_archive/
+
+# ===== 构建缓存与中间产物（体积巨大，不入库）=====
+.build/
+*.squashfs
+*.iso
+
+# ===== 发布产物（ISO/SBOM 等生成物，按需自行上传 Release）=====
+# 注意：release/brand-assets/ 是构建必需的源素材，必须入库，不排除
+release/artifacts/
+
+# ===== 备份与临时文件 =====
+*.bak
+*.bak-*
+*.tmp
+*~
+.DS_Store
+Thumbs.db
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
